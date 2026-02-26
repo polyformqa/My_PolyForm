@@ -26,10 +26,11 @@ export const api = {
     return data;
   },
 
-  analyzeModel: async (formData) => {
+  analyzeModel: async (formData, onUploadProgress) => {
     const { data } = await publicApi.post("/public/analyze-model", formData, {
       headers: { "Content-Type": "multipart/form-data" },
       timeout: 120000,
+      onUploadProgress,
     });
     return data;
   },
