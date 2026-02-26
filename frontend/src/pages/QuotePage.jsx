@@ -295,7 +295,9 @@ export const QuotePage = ({ embedded = false }) => {
         setFileError("Please upload a 3D file before continuing.");
         return false;
       }
-      if (!analysis?.computedVolume) {
+      const ext = file.name.split(".").pop()?.toLowerCase() || "";
+      const needsAnalysis = ["stl", "3mf", "obj"].includes(ext);
+      if (needsAnalysis && !analysis?.computedVolume) {
         setFileError("Please wait until model analysis is complete.");
         return false;
       }
