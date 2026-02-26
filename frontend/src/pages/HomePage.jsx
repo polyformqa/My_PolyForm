@@ -174,19 +174,26 @@ export const HomePage = () => {
 
           {/* How It Works Flow */}
           <div className="relative mt-12" data-testid="home-how-it-works-flow">
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-4">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto_1fr_auto_1fr] sm:items-center sm:gap-3">
               {processSteps.map((step, index) => (
-                <div key={step.label} className="relative flex flex-col items-center text-center">
-                  {index < processSteps.length - 1 && (
-                    <div className="absolute right-0 top-7 hidden translate-x-1/2 sm:block">
-                      <ArrowRight className="h-5 w-5 text-slate-300" />
+                <div key={step.label} className="contents">
+                  <div className="flex flex-col items-center text-center">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFF5E0] text-[#F5A623]">
+                      <step.icon className="h-6 w-6" strokeWidth={2.2} />
                     </div>
-                  )}
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFF5E0] text-[#F5A623]">
-                    <step.icon className="h-6 w-6" strokeWidth={2.2} />
+                    <p className="mt-3 text-sm font-bold text-slate-900">{step.label}</p>
+                    <p className="mt-1 max-w-[200px] text-xs text-slate-500">{step.description}</p>
                   </div>
-                  <p className="mt-3 text-sm font-bold text-slate-900">{step.label}</p>
-                  <p className="mt-1 max-w-[200px] text-xs text-slate-500">{step.description}</p>
+                  {index < processSteps.length - 1 && (
+                    <>
+                      <div className="flex justify-center py-2 sm:hidden">
+                        <ArrowRight className="h-5 w-5 rotate-90 text-slate-300" />
+                      </div>
+                      <div className="hidden sm:flex sm:justify-center">
+                        <ArrowRight className="h-5 w-5 text-slate-300" />
+                      </div>
+                    </>
+                  )}
                 </div>
               ))}
             </div>
