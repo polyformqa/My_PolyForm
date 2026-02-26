@@ -17,10 +17,10 @@ export const SiteFooter = () => {
           </Link>
           <a
             className="font-medium text-slate-700 hover:text-slate-900"
-            href="mailto:hello@polyform.qa"
+            href="mailto:info@polyform.qa"
             data-testid="footer-email-link"
           >
-            hello@polyform.qa
+            info@polyform.qa
           </a>
         </div>
       </div>
