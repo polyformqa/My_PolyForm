@@ -179,11 +179,13 @@ export const QuotePage = ({ embedded = false }) => {
   useEffect(() => {
     const colorNames = availableColors.map((c) => c.name);
     if (values.color && !colorNames.includes(values.color)) {
-      // Select first available color or empty
-      const firstColor = availableColors[0]?.name || "";
-      setValue("color", firstColor);
+      // Current color not available, try White first, then first available
+      const preferredColor = colorNames.includes("White") ? "White" : availableColors[0]?.name || "";
+      setValue("color", preferredColor);
     } else if (!values.color && availableColors.length > 0) {
-      setValue("color", availableColors[0]?.name || "");
+      // No color selected, prefer White
+      const preferredColor = colorNames.includes("White") ? "White" : availableColors[0]?.name || "";
+      setValue("color", preferredColor);
     }
   }, [availableColors, values.color, setValue]);
 
