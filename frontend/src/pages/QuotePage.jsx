@@ -121,17 +121,18 @@ const estimateFromVolume = ({ volumeCm3, material, infillPercent, quantity, mate
   const effectiveSolidRatio = Math.min(1, INFILL_BASE_SOLID_RATIO + (1 - INFILL_BASE_SOLID_RATIO) * safeInfill);
   const estimatedWeightG = volumeCm3 * config.density * effectiveSolidRatio * safeQuantity;
   const materialCostQAR = (estimatedWeightG / 1000) * config.rate;
-  const handlingFeeQAR = config.handlingFee || 15;
+  const handlingFeeQAR = config.handlingFee ?? 15;
+  const shippingFeeQAR = config.shippingFee ?? 0;
   const setupFeeQAR = config.setup;
-  const marginMultiplier = config.marginMultiplier || 1.5;
-  // Margin applies only to material cost, not to handling/setup fees
+  const marginMultiplier = config.marginMultiplier ?? 1.5;
   const materialCostWithMarginQAR = materialCostQAR * marginMultiplier;
-  const estimatedPriceQAR = handlingFeeQAR + setupFeeQAR + materialCostWithMarginQAR;
+  const estimatedPriceQAR = handlingFeeQAR + shippingFeeQAR + setupFeeQAR + materialCostWithMarginQAR;
 
   return {
     estimatedWeightG: Number(estimatedWeightG.toFixed(3)),
     materialCostQAR: Number(materialCostQAR.toFixed(2)),
     handlingFeeQAR,
+    shippingFeeQAR,
     setupFeeQAR,
     estimatedPriceQAR: Number(estimatedPriceQAR.toFixed(2)),
   };
