@@ -94,6 +94,34 @@ Total = (Handling Fee + Setup Fee + Material Cost) * 1.5
 }
 ```
 
+### materials collection
+```json
+{
+  "name": "PLA",
+  "density": 1.24,
+  "price_per_kg": 80.0,
+  "setup_fee": 15.0,
+  "available": true,
+  "colors": [
+    {"name": "White", "available": true},
+    {"name": "Black", "available": true}
+  ],
+  "created_at": "ISO8601",
+  "updated_at": "ISO8601"
+}
+```
+
+### settings collection
+```json
+{
+  "key": "global",
+  "handling_fee": 15.0,
+  "margin_multiplier": 1.5,
+  "infill_base_solid_ratio": 0.22,
+  "updated_at": "ISO8601"
+}
+```
+
 ### orders collection
 ```json
 {
@@ -117,16 +145,6 @@ Total = (Handling Fee + Setup Fee + Material Cost) * 1.5
   "quoted_price_qar": "float|null",
   "internal_notes": "string|null",
   "last_updated_at": "ISO8601"
-}
-```
-
-### inventory collection
-```json
-{
-  "item_type": "material|color",
-  "item_name": "string",
-  "available": "boolean",
-  "updated_at": "ISO8601"
 }
 ```
 
