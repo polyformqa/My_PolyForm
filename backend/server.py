@@ -936,7 +936,6 @@ async def get_settings(admin_user: Dict[str, Any] = Depends(get_admin_user)):
         settings = DEFAULT_SETTINGS
     return {
         "handlingFee": settings.get("handling_fee", 15.0),
-        "shippingFee": settings.get("shipping_fee", 0.0),
         "marginMultiplier": settings.get("margin_multiplier", 1.5),
         "infillBaseSolidRatio": settings.get("infill_base_solid_ratio", 0.22),
     }
@@ -953,8 +952,6 @@ async def update_settings(
     updates = {"updated_at": now_iso()}
     if payload.handlingFee is not None:
         updates["handling_fee"] = payload.handlingFee
-    if payload.shippingFee is not None:
-        updates["shipping_fee"] = payload.shippingFee
     if payload.marginMultiplier is not None:
         updates["margin_multiplier"] = payload.marginMultiplier
     if payload.infillBaseSolidRatio is not None:
