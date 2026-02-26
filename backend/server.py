@@ -29,6 +29,50 @@ load_dotenv(ROOT_DIR / ".env")
 UPLOAD_DIR = ROOT_DIR / "uploads"
 UPLOAD_DIR.mkdir(exist_ok=True)
 
+# Resend email configuration
+resend.api_key = os.environ.get("RESEND_API_KEY", "")
+NOTIFICATION_EMAIL = os.environ.get("NOTIFICATION_EMAIL", "")
+SENDER_EMAIL = "onboarding@resend.dev"
+
+
+async def send_quote_notification_email(order: Dict[str, Any]):
+    """Send email notification to admin when a new quote is submitted."""
+    if not resend.api_key or not NOTIFICATION_EMAIL:
+        print("[email] Skipping notification — RESEND_API_KEY or NOTIFICATION_EMAIL not set")
+        return
+
+    dims = f'{order.get("computed_dimensions_x", 0):.1f} × {order.get("computed_dimensions_y", 0):.1f} × {order.get("computed_dimensions_z", 0):.1f} mm'
+    price = order.get("estimated_price_qar", 0)
+    price_str = f"{price:.2f} QAR" if price else "N/A"
+
+    html = f"""
+    <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:20px;">
+      <h2 style="color:#1e293b;margin-bottom:16px;">New Quote Request — {order.get('order_short_code','')}</h2>
+      <table style="width:100%;border-collapse:collapse;font-size:14px;">
+        <tr><td style="padding:8px 0;color:#64748b;">Customer WhatsApp</td><td style="padding:8px 0;font-weight:600;">{order.get('customer_whatsapp','—')}</td></tr>
+        <tr><td style="padding:8px 0;color:#64748b;">Customer Email</td><td style="padding:8px 0;">{order.get('customer_email','—') or '—'}</td></tr>
+        <tr><td style="padding:8px 0;color:#64748b;">Material</td><td style="padding:8px 0;">{order.get('material','')}</td></tr>
+        <tr><td style="padding:8px 0;color:#64748b;">Color</td><td style="padding:8px 0;">{order.get('color','')}</td></tr>
+        <tr><td style="padding:8px 0;color:#64748b;">Quantity</td><td style="padding:8px 0;">{order.get('quantity','')}</td></tr>
+        <tr><td style="padding:8px 0;color:#64748b;">Dimensions</td><td style="padding:8px 0;">{dims}</td></tr>
+        <tr><td style="padding:8px 0;color:#64748b;">Estimated Price</td><td style="padding:8px 0;font-weight:700;color:#F5A623;">{price_str}</td></tr>
+        <tr><td style="padding:8px 0;color:#64748b;">File</td><td style="padding:8px 0;">{order.get('file_original_name','')}</td></tr>
+        <tr><td style="padding:8px 0;color:#64748b;">Notes</td><td style="padding:8px 0;">{order.get('notes','') or '—'}</td></tr>
+      </table>
+    </div>
+    """
+
+    try:
+        await asyncio.to_thread(resend.Emails.send, {
+            "from": SENDER_EMAIL,
+            "to": [NOTIFICATION_EMAIL],
+            "subject": f"New Quote: {order.get('order_short_code','')} — {order.get('material','')} x{order.get('quantity','')}",
+            "html": html,
+        })
+        print(f"[email] Notification sent for {order.get('order_short_code','')}")
+    except Exception as exc:
+        print(f"[email] Failed to send notification: {exc}")
+
 # JWT Configuration
 JWT_SECRET = os.environ.get("JWT_SECRET", secrets.token_hex(32))
 JWT_ALGORITHM = "HS256"
