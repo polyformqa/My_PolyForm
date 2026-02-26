@@ -55,12 +55,35 @@ const getColorFromName = (colorName) => {
   return `hsl(${h}, 70%, 50%)`;
 };
 
+// Max file size for 3D preview (bytes) — desktop vs mobile
+const isMobile = () => /Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 768;
+const PREVIEW_LIMIT_MOBILE = 8 * 1024 * 1024;   // 8 MB
+const PREVIEW_LIMIT_DESKTOP = 30 * 1024 * 1024;  // 30 MB
+
 export const ModelViewer3D = ({ file, selectedColor = "Other/Not sure" }) => {
   const mountRef = useRef(null);
   const [error, setError] = useState("");
+  const [skipped, setSkipped] = useState(false);
 
   useEffect(() => {
+    setSkipped(false);
     if (!file || !mountRef.current) return undefined;
+
+    const extension = getExt(file.name);
+
+    // STEP files never get a preview
+    if (extension === "step" || extension === "stp") {
+      setError("3D preview is not available for STEP files. Your file has been accepted for quoting.");
+      return undefined;
+    }
+
+    // Skip preview for files too large for the device
+    const limit = isMobile() ? PREVIEW_LIMIT_MOBILE : PREVIEW_LIMIT_DESKTOP;
+    if (file.size > limit) {
+      setSkipped(true);
+      setError("");
+      return undefined;
+    }
 
     let frameId;
     let renderer;
@@ -74,8 +97,8 @@ export const ModelViewer3D = ({ file, selectedColor = "Other/Not sure" }) => {
     const camera = new THREE.PerspectiveCamera(50, width / Math.max(height, 1), 0.1, 5000);
     camera.position.set(180, 140, 220);
 
-    renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer = new THREE.WebGLRenderer({ antialias: !isMobile() });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile() ? 1.5 : 2));
     renderer.setSize(width, height);
     mount.innerHTML = "";
     mount.appendChild(renderer.domElement);
@@ -126,7 +149,6 @@ export const ModelViewer3D = ({ file, selectedColor = "Other/Not sure" }) => {
     const buildPreview = async () => {
       try {
         setError("");
-        const extension = getExt(file.name);
         const buffer = await file.arrayBuffer();
         const materialColor = getColorFromName(selectedColor);
 
@@ -177,11 +199,6 @@ export const ModelViewer3D = ({ file, selectedColor = "Other/Not sure" }) => {
             }
           });
           addObject(object);
-          return;
-        }
-
-        if (extension === "step" || extension === "stp") {
-          setError("3D preview is not available for STEP files. Your file has been accepted for quoting.");
           return;
         }
 
