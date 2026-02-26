@@ -38,8 +38,8 @@ export const OrderSummaryCard = ({ values, fileName, analysis, estimate }) => {
             <span className="max-w-[160px] truncate text-right font-semibold text-white">{row.value}</span>
           </div>
         ))}
-        <p className="pt-4 text-xs font-semibold uppercase tracking-[0.2em] text-orange-400" data-testid="quote-summary-footer-note">
-          Live estimate based on model volume and selected material
+        <p className="pt-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#F5A623]" data-testid="quote-summary-footer-note">
+          Estimates are approximate. Final quote after review.
         </p>
       </CardContent>
     </Card>
