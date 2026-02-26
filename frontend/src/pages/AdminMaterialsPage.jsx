@@ -108,6 +108,8 @@ const MaterialCard = ({ material, onUpdate, onDelete, onAddColor, onToggleColor,
   const [pricePerKg, setPricePerKg] = useState(material.price_per_kg);
   const [setupFee, setSetupFee] = useState(material.setup_fee);
   const [density, setDensity] = useState(material.density);
+  const [description, setDescription] = useState(material.description || "");
+  const [bestFor, setBestFor] = useState(material.best_for || "");
   const [newColor, setNewColor] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -118,6 +120,8 @@ const MaterialCard = ({ material, onUpdate, onDelete, onAddColor, onToggleColor,
         pricePerKg: Number(pricePerKg),
         setupFee: Number(setupFee),
         density: Number(density),
+        description: description,
+        bestFor: bestFor,
       });
       setEditing(false);
       toast.success(`${material.name} updated`);
