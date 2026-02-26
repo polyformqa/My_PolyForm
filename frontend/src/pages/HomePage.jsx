@@ -311,6 +311,8 @@ export const HomePage = () => {
                 </h2>
                 <p className="mt-2 text-sm text-slate-300" data-testid="home-contact-description">
                   Send your file and requirements. We'll follow up quickly with a clear quotation.
+                  <br />
+                  <a href={`mailto:${POLYFORM_EMAIL}`} className="text-[#F5A623] hover:underline">{POLYFORM_EMAIL}</a>
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
