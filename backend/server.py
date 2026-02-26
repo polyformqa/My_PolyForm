@@ -439,7 +439,6 @@ class ColorToggleRequest(BaseModel):
 
 class GlobalSettingsUpdateRequest(BaseModel):
     handlingFee: Optional[float] = Field(default=None, ge=0)
-    shippingFee: Optional[float] = Field(default=None, ge=0)
     marginMultiplier: Optional[float] = Field(default=None, ge=1, le=20)
     infillBaseSolidRatio: Optional[float] = Field(default=None, ge=0.1, le=1)
 
