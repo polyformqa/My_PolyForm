@@ -292,15 +292,6 @@ export const QuotePage = ({ embedded = false }) => {
             className="h-12 text-lg"
             data-testid="quote-quantity-input"
             {...register("quantity")}
-            onBlur={async () => {
-              if (file && analysis?.computedVolume) {
-                await analyzeFile(file, {
-                  quantity: getValues("quantity"),
-                  material: getValues("material"),
-                  infillPercent: getValues("infillPercent"),
-                });
-              }
-            }}
           />
           {errors.quantity ? (
             <p className="text-sm text-red-600" data-testid="quote-quantity-error">
@@ -321,15 +312,8 @@ export const QuotePage = ({ embedded = false }) => {
                 key={item.name}
                 type="button"
                 disabled={!item.available}
-                onClick={async () => {
+                onClick={() => {
                   setValue("material", item.name, { shouldValidate: true });
-                  if (file && analysis?.computedVolume) {
-                    await analyzeFile(file, {
-                      quantity: getValues("quantity"),
-                      material: item.name,
-                      infillPercent: getValues("infillPercent"),
-                    });
-                  }
                 }}
                 className={cn(
                   "h-12 rounded-xl border text-sm font-bold transition-colors",
@@ -356,15 +340,8 @@ export const QuotePage = ({ embedded = false }) => {
               <button
                 key={option.value}
                 type="button"
-                onClick={async () => {
+                onClick={() => {
                   setValue("infillPercent", option.value, { shouldValidate: true });
-                  if (file && analysis?.computedVolume) {
-                    await analyzeFile(file, {
-                      quantity: getValues("quantity"),
-                      material: getValues("material"),
-                      infillPercent: option.value,
-                    });
-                  }
                 }}
                 className={cn(
                   "h-14 rounded-xl border px-3 text-sm font-bold transition-colors",
