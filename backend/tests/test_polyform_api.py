@@ -43,11 +43,11 @@ def test_public_inventory_missing_supabase_credentials_fails_safely(api_base_url
 def test_admin_login_missing_supabase_credentials_fails_safely(api_base_url):
     payload = {"email": "admin@example.com", "password": "password123"}
     response = requests.post(f"{api_base_url}/admin/login", json=payload, timeout=20)
-    assert response.status_code == 500
+    assert response.status_code == 503
 
     data = response.json()
     assert "detail" in data
-    assert "Missing required environment variable" in data["detail"]
+    assert data["detail"] == "Service temporarily unavailable."
 
 
 def test_public_order_file_required_validation(api_base_url):
