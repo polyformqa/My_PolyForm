@@ -25,6 +25,13 @@ export const api = {
     return data;
   },
 
+  analyzeModel: async (formData) => {
+    const { data } = await publicApi.post("/public/analyze-model", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return data;
+  },
+
   submitQuote: async (formData) => {
     const { data } = await publicApi.post("/public/orders", formData, {
       headers: { "Content-Type": "multipart/form-data" },
