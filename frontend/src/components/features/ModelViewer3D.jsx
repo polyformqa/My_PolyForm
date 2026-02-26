@@ -3,7 +3,9 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 const getExt = (fileName = "") => fileName.split(".").pop()?.toLowerCase();
-const colorMap = {
+
+// Known color mappings for common colors
+const knownColors = {
   White: "#f8fafc",
   Black: "#020617",
   Red: "#ef4444",
@@ -13,8 +15,44 @@ const colorMap = {
   Green: "#22c55e",
   Yellow: "#eab308",
   Gray: "#6b7280",
+  Grey: "#6b7280",
   Clear: "#e2e8f0",
+  Purple: "#a855f7",
+  Violet: "#8b5cf6",
+  Brown: "#a16207",
+  Beige: "#d4c4a8",
+  Navy: "#1e3a5f",
+  Teal: "#14b8a6",
+  Cyan: "#06b6d4",
+  Magenta: "#d946ef",
+  Gold: "#ca8a04",
+  Silver: "#94a3b8",
+  Bronze: "#cd7f32",
+  Copper: "#b87333",
   "Other/Not sure": "#0f172a",
+};
+
+// Generate a color from any string name
+const getColorFromName = (colorName) => {
+  if (!colorName) return "#0f172a";
+  
+  // Check if it's a known color
+  const normalized = colorName.trim();
+  if (knownColors[normalized]) return knownColors[normalized];
+  
+  // Check case-insensitive
+  const lowerName = normalized.toLowerCase();
+  for (const [key, value] of Object.entries(knownColors)) {
+    if (key.toLowerCase() === lowerName) return value;
+  }
+  
+  // Generate a consistent color from the string
+  let hash = 0;
+  for (let i = 0; i < normalized.length; i++) {
+    hash = normalized.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const h = Math.abs(hash % 360);
+  return `hsl(${h}, 70%, 50%)`;
 };
 
 export const ModelViewer3D = ({ file, selectedColor = "Other/Not sure" }) => {
