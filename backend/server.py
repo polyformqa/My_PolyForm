@@ -959,7 +959,7 @@ async def update_material(
     payload: MaterialUpdateRequest,
     admin_user: Dict[str, Any] = Depends(get_admin_user),
 ):
-    """Update material properties (pricing, density, availability)"""
+    """Update material properties (pricing, density, availability, description)"""
     database = await get_database()
     
     updates = {"updated_at": now_iso()}
@@ -971,6 +971,10 @@ async def update_material(
         updates["setup_fee"] = payload.setupFee
     if payload.available is not None:
         updates["available"] = payload.available
+    if payload.description is not None:
+        updates["description"] = payload.description
+    if payload.bestFor is not None:
+        updates["best_for"] = payload.bestFor
     
     result = await database.materials.update_one(
         {"name": material_name},
