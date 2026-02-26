@@ -731,6 +731,9 @@ async def submit_order(
 
     await database.orders.insert_one(order_payload)
 
+    # Send email notification (fire-and-forget, don't block response)
+    asyncio.create_task(send_quote_notification_email(order_payload))
+
     return {
         "orderId": order_id,
         "orderShortCode": order_short_code,
