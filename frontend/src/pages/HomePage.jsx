@@ -168,7 +168,7 @@ export const HomePage = () => {
               From Design to <span className="text-[#F5A623]">Reality</span>
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-base text-slate-600 sm:text-lg" data-testid="home-hero-description">
-              Whether it's heat-resistant parts for under the hood or custom toys and keychains, we bring your ideas to life — designed and 3D printed right here in Qatar.
+              From engine bay components built to handle the heat, to custom keychains and toys — if you can imagine it, we can print it.
             </p>
           </div>
 
