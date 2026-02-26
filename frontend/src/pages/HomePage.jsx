@@ -52,8 +52,8 @@ const materialDetails = [
 const processSteps = [
   { icon: Upload, label: "Upload", description: "Upload your 3D file" },
   { icon: Settings, label: "Configure", description: "Choose material & options" },
-  { icon: Send, label: "Submit", description: "Get instant estimate" },
-  { icon: Printer, label: "Print", description: "We produce your part" },
+  { icon: Send, label: "Submit", description: "Get a quick quotation" },
+  { icon: Box, label: "Print", description: "We 3D print your part" },
   { icon: Package, label: "Deliver", description: "Ready for pickup/delivery" },
 ];
 
