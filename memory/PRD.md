@@ -1,83 +1,183 @@
-# PRD — POLYFORM (Qatar 3D Printing Service)
+# POLYFORM - 3D Printing Quote Service
 
-## Original Problem Statement
-Build a production-ready website + backend app for POLYFORM with:
-- Public marketing pages
-- Multi-step quote flow for STL/3MF
-- Cloud-stored uploads + structured order metadata
-- Admin dashboard with secure management workflows
+## Product Overview
+POLYFORM is a Qatar-based 3D printing service website that allows customers to upload 3D models, get instant price estimates, and submit quote requests. Admins can manage orders and inventory through a secure dashboard.
 
-## User Follow-up Requirements Implemented
-1. Get Quote should stay on Home and scroll to quote section.
-2. Remove hero red image.
-3. Uploaded model must be viewable.
-4. Read file volume before submit and estimate price.
-5. Pricing formula:
-   - Handling: 15 QAR
-   - Setup: 15 QAR (PLA/ASA), 40 QAR (others)
-   - Material rates: PLA 80/kg, ASA 100/kg, others 120/kg
-   - Add 50% margin to total
-   - Densities used (user approved): PLA 1.24, ASA 1.07, PC 1.20, PA12-CF 1.10, TPU 1.21 g/cm³
+## Tech Stack
+- **Frontend**: React, Tailwind CSS, shadcn/ui, react-three-fiber (3D viewer)
+- **Backend**: FastAPI (Python)
+- **Database**: MongoDB
+- **Authentication**: JWT (for admin)
+- **File Storage**: Local filesystem
 
-## Architecture Decisions
-- Frontend: React + React Router + Tailwind + shadcn-style components
-- Backend: FastAPI
-- DB/Auth/Storage: Supabase (private bucket + signed URLs)
-- Email: Resend
-- 3D analysis: `trimesh` on backend
-- 3D preview: `three.js` in browser (STL/3MF)
+## Core Features
 
-## What’s Implemented
-### Public UX
-- Home page contains embedded quote flow (`#quote`) and all Get Quote CTAs scroll to it
-- Hero red image removed
-- Existing About/How it works/Materials/FAQ/Contact kept
+### Public Website
+- [x] Homepage with hero section
+- [x] Multi-step quote form integrated into homepage
+- [x] 3D file upload (.STL, .3MF) with drag/drop
+- [x] 3D model viewer using react-three-fiber
+- [x] Live price estimation based on volume/material/infill
+- [x] Material, infill, and color selection
+- [x] Customer details form (email, WhatsApp, notes)
+- [x] Quote submission with order confirmation
+- [x] Terms of Service page
+- [x] Privacy Policy page
 
-### Quote Flow Enhancements
-- 7-step flow retained
-- File upload now triggers backend geometry analysis endpoint (`/api/public/analyze-model`)
-- In-browser 3D model preview rendered after upload
-- Live summary now shows:
-  - dimensions
-  - volume
-  - estimated weight
-  - estimated price
-- Pre-submit pricing shown and updated from selected material/infill/quantity
+### Pricing Formula
+```
+Total = (Handling Fee + Setup Fee + Material Cost) * 1.5
+- Handling Fee: 15 QAR
+- Setup Fee: 15 QAR (PLA/ASA) or 40 QAR (others)
+- Material Cost: Weight (kg) * Material Rate
+```
 
-### Backend Enhancements
-- Added STL/3MF mesh analysis with dimensions + computed volume
-- Added pricing calculation utility implementing requested formula
-- Added analysis endpoint for pre-submit estimates
-- On submit, backend recomputes analysis/pricing and stores:
-  - computed_dimensions_x/y/z
-  - computed_volume
-  - estimated_weight_g
-  - estimated_price_qar
-- CSV export now includes estimated price/weight/volume columns
+### Admin Dashboard (Completed 2025-02-26)
+- [x] Secure admin login with JWT authentication
+- [x] Orders list with pagination
+- [x] Filter orders by status, material, date range
+- [x] Search orders by email, WhatsApp, order code
+- [x] Order detail view with all information
+- [x] Update order status (NEW, REVIEWING, QUOTED, etc.)
+- [x] Add quoted price and internal notes
+- [x] Download uploaded 3D files
+- [x] Inventory management (toggle materials/colors availability)
+- [x] CSV export of orders
+- [x] Logout functionality
 
-### Schema / Docs
-- Updated Supabase SQL schema to include `estimated_price_qar`
-- README updated for embedded quote flow, model analysis endpoint, and pricing formula
+## API Endpoints
 
-## Prioritized Backlog
-### P0
-- Add real Supabase credentials and run schema migration in Supabase SQL editor
-- Create/verify private storage bucket and admin auth account
-- Add real Resend credentials and validate email deliveries
-- Full live E2E test (submit + admin processing + signed download)
+### Public
+- `GET /api/` - API root
+- `GET /api/health` - Health check
+- `GET /api/public/inventory` - Get available materials/colors
+- `POST /api/public/analyze-model` - Upload & analyze 3D file
+- `POST /api/public/orders` - Submit quote request
 
-### P1
-- Improve 3MF parsing robustness for very complex/multi-object files
-- Add optional cache for repeated model analysis (same file hash)
-- Better UX when inventory endpoint is unavailable (service status hint)
+### Admin (JWT Protected)
+- `POST /api/admin/login` - Admin authentication
+- `GET /api/admin/me` - Get current admin profile
+- `GET /api/admin/orders` - List orders with filters
+- `GET /api/admin/orders/{id}` - Get order details
+- `PATCH /api/admin/orders/{id}` - Update order
+- `GET /api/admin/orders/{id}/download-url` - Get file download URL
+- `GET /api/admin/files/{order_id}/{filename}` - Download file
+- `GET /api/admin/orders-export.csv` - Export orders as CSV
+- `GET /api/admin/inventory` - Get inventory
+- `PATCH /api/admin/inventory/materials/{name}` - Toggle material
+- `PATCH /api/admin/inventory/colors/{name}` - Toggle color
 
-### P2
-- Admin analytics (conversion, material usage, lead time)
-- Geometry-based auto quote tiers by print profile
-- Multi-role admin permissions and audit trail
+## Database Schema (MongoDB)
 
-## Next Tasks
-1. Plug in Supabase/Resend production credentials.
-2. Run `/app/backend/sql/supabase_schema.sql` in Supabase.
-3. Validate full happy path from Home quote submit to Admin dashboard actions.
-4. Add advanced geometry validation + pricing tolerance controls.
+### admins collection
+```json
+{
+  "email": "admin@polyform.qa",
+  "password_hash": "bcrypt_hash",
+  "created_at": "ISO8601"
+}
+```
+
+### orders collection
+```json
+{
+  "id": "uuid",
+  "order_short_code": "PF-XXXXXXX",
+  "created_at": "ISO8601",
+  "status": "NEW|REVIEWING|QUOTED|APPROVED|IN_PRINT|READY|DELIVERED|CANCELED",
+  "customer_email": "string",
+  "customer_whatsapp": "string",
+  "quantity": "int",
+  "material": "PLA|ASA|PC|PA12-CF|TPU",
+  "infill_percent": "20|50|100",
+  "color": "string",
+  "notes": "string",
+  "file_original_name": "string",
+  "file_storage_path": "string",
+  "computed_volume": "float",
+  "computed_dimensions_x/y/z": "float",
+  "estimated_weight_g": "float",
+  "estimated_price_qar": "float",
+  "quoted_price_qar": "float|null",
+  "internal_notes": "string|null",
+  "last_updated_at": "ISO8601"
+}
+```
+
+### inventory collection
+```json
+{
+  "item_type": "material|color",
+  "item_name": "string",
+  "available": "boolean",
+  "updated_at": "ISO8601"
+}
+```
+
+## Default Admin Credentials
+- Email: `admin@polyform.qa`
+- Password: `admin123`
+
+## Environment Variables
+```
+MONGO_URL=mongodb://localhost:27017
+DB_NAME=polyform
+ADMIN_EMAIL=admin@polyform.qa
+ADMIN_PASSWORD=admin123
+JWT_SECRET=your-secret-key
+MAX_UPLOAD_MB=75
+QUOTE_RATE_LIMIT_PER_HOUR=8
+```
+
+## Pending/Future Tasks
+
+### P1 - User Feedback Items (from previous session)
+- [ ] Keep 3D model viewer visible after clicking "Next" in form
+- [ ] Fix weight calculation accuracy
+- [ ] Improve Hero section design
+- [ ] Fix Home button in navigation
+- [ ] Add material descriptions
+- [ ] Model color updates when selecting color
+- [ ] Format volume to 2 decimal points
+
+### P2 - Future Enhancements
+- [ ] Email notifications (SendGrid/Resend) for admin and customer
+- [ ] Rate limiting improvements
+- [ ] Bot protection (hCaptcha)
+- [ ] Admin user management (add/remove admins)
+
+## File Structure
+```
+/app/
+├── backend/
+│   ├── .env
+│   ├── requirements.txt
+│   ├── server.py
+│   ├── uploads/           # 3D file storage
+│   └── tests/
+│       └── test_admin_dashboard.py
+├── frontend/
+│   ├── .env
+│   ├── package.json
+│   └── src/
+│       ├── App.js
+│       ├── components/
+│       │   ├── features/  # AdminInventoryPanel, AdminOrderFilters, etc.
+│       │   └── ui/        # shadcn components
+│       ├── lib/
+│       │   ├── api.js
+│       │   └── constants.js
+│       └── pages/
+│           ├── AdminDashboardPage.jsx
+│           ├── AdminLoginPage.jsx
+│           ├── AdminOrderDetailPage.jsx
+│           ├── HomePage.jsx
+│           ├── PrivacyPage.jsx
+│           └── TermsPage.jsx
+└── memory/
+    └── PRD.md
+```
+
+## Testing
+- Backend: 27 tests in `/app/backend/tests/test_admin_dashboard.py`
+- All tests passing (pytest)
