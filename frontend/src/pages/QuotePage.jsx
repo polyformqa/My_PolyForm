@@ -685,11 +685,6 @@ export const QuotePage = ({ embedded = false }) => {
                     </p>
                   </div>
                 </div>
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3" data-testid="quote-estimate-disclaimer">
-                  <p className="text-xs text-amber-700">
-                    <strong>Note:</strong> This is an automated estimate based on your 3D model. The final price may vary depending on model complexity and print requirements. You will receive a formal quotation from our team after review.
-                  </p>
-                </div>
               </>
             ) : null}
           </div>
