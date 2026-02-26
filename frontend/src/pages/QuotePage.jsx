@@ -258,7 +258,11 @@ export const QuotePage = ({ embedded = false }) => {
       setAnalysis(response);
     } catch (error) {
       setAnalysis(null);
-      setFileError(error?.response?.data?.detail || "Unable to analyze the uploaded model.");
+      if (error?.code === "ECONNABORTED" || error?.message?.includes("timeout")) {
+        setFileError("Analysis timed out. The file may be too complex. Please try a simpler model.");
+      } else {
+        setFileError(error?.response?.data?.detail || "Unable to analyze the uploaded model. Please try again.");
+      }
     } finally {
       setAnalyzing(false);
     }
