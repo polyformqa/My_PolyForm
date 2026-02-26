@@ -522,7 +522,7 @@ export const QuotePage = ({ embedded = false }) => {
                     "flex h-11 min-w-[100px] items-center justify-center rounded-full border px-4 text-xs font-semibold transition-all",
                     selected ? "ring-2 ring-[#F5A623] ring-offset-2" : "",
                     !isOther && colorStyle.className,
-                    isOther && "bg-slate-100 text-slate-600",
+                    isOther && "bg-white border-slate-300 text-slate-600",
                     isLightColor ? "text-slate-700" : "text-white",
                     isOther && "text-slate-600",
                     !item.available && "cursor-not-allowed opacity-45",
