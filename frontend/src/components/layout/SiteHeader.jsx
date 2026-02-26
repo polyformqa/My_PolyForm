@@ -13,7 +13,7 @@ export const SiteHeader = () => {
           <img 
             src="/polyform-logo.png" 
             alt="POLYFORM" 
-            className="h-10 w-auto object-contain"
+            className="h-14 w-auto object-contain sm:h-16"
             data-testid="site-logo-image"
           />
         </Link>
