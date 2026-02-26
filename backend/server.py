@@ -65,6 +65,7 @@ DEFAULT_MATERIAL_COLORS = {
 # Default global settings
 DEFAULT_SETTINGS = {
     "handling_fee": 15.0,
+    "shipping_fee": 0.0,
     "margin_multiplier": 1.5,
     "infill_base_solid_ratio": 0.22,
 }
