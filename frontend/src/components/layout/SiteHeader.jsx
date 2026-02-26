@@ -1,7 +1,8 @@
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 
 export const SiteHeader = () => {
+  const navigate = useNavigate();
   const { pathname } = useLocation();
   const isHome = pathname === "/";
 
@@ -14,9 +15,21 @@ export const SiteHeader = () => {
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex" data-testid="site-primary-nav">
-          <NavLink to="/" className="text-sm font-semibold text-slate-700 hover:text-slate-900" data-testid="nav-home-link">
+          <button
+            type="button"
+            className="text-sm font-semibold text-slate-700 hover:text-slate-900"
+            onClick={() => {
+              if (!isHome) {
+                navigate("/");
+                return;
+              }
+              window.history.replaceState(null, "", "/");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            data-testid="nav-home-link"
+          >
             Home
-          </NavLink>
+          </button>
           <a
             href={isHome ? "#materials" : "/#materials"}
             className="text-sm font-semibold text-slate-700 hover:text-slate-900"
@@ -38,6 +51,9 @@ export const SiteHeader = () => {
           >
             Contact
           </a>
+          <Link to="/admin/login" className="text-sm font-semibold text-slate-700 hover:text-slate-900" data-testid="nav-admin-link">
+            Admin
+          </Link>
         </nav>
 
         <a href={isHome ? "#quote" : "/#quote"} data-testid="nav-get-quote-link">
