@@ -18,6 +18,7 @@ from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, EmailStr, Field
 from supabase import create_client
+import trimesh
 
 
 ROOT_DIR = Path(__file__).parent
@@ -36,6 +37,24 @@ ORDER_STATUSES = {
 DEFAULT_MATERIALS = ["PLA", "ASA", "PC", "PA12-CF", "TPU"]
 DEFAULT_COLORS = ["White", "Black", "Red", "Blue", "Orange", "Pink", "Other/Not sure"]
 ALLOWED_FILE_EXTENSIONS = {"stl", "3mf"}
+DENSITY_G_CM3 = {
+    "PLA": 1.24,
+    "ASA": 1.07,
+    "PC": 1.20,
+    "PA12-CF": 1.10,
+    "TPU": 1.21,
+}
+MATERIAL_RATE_QAR_PER_KG = {
+    "PLA": 80.0,
+    "ASA": 100.0,
+    "PC": 120.0,
+    "PA12-CF": 120.0,
+    "TPU": 120.0,
+}
+HANDLING_FEE_QAR = 15.0
+SETUP_FEE_QAR_STANDARD = 15.0
+SETUP_FEE_QAR_ADVANCED = 40.0
+MARGIN_MULTIPLIER = 1.5
 
 
 class InMemoryRateLimiter:
@@ -77,6 +96,109 @@ def safe_filename(filename: str) -> str:
     return cleaned[:120]
 
 
+def normalize_length_scale_to_mm(units: Optional[str]) -> float:
+    if not units:
+        return 1.0
+
+    value = units.lower().strip()
+    if value in {"mm", "millimeter", "millimetre"}:
+        return 1.0
+    if value in {"cm", "centimeter", "centimetre"}:
+        return 10.0
+    if value in {"m", "meter", "metre"}:
+        return 1000.0
+    if value in {"in", "inch", "inches"}:
+        return 25.4
+    if value in {"ft", "foot", "feet"}:
+        return 304.8
+    return 1.0
+
+
+def mesh_from_file_bytes(file_bytes: bytes, extension: str) -> trimesh.Trimesh:
+    try:
+        loaded = trimesh.load(io.BytesIO(file_bytes), file_type=extension)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Unable to parse {extension.upper()} file") from exc
+
+    if isinstance(loaded, trimesh.Trimesh):
+        return loaded
+
+    if isinstance(loaded, trimesh.Scene):
+        meshes = [
+            geometry
+            for geometry in loaded.geometry.values()
+            if isinstance(geometry, trimesh.Trimesh) and len(geometry.vertices) > 0
+        ]
+        if not meshes:
+            raise HTTPException(status_code=400, detail="No valid mesh geometry found in uploaded file")
+        return meshes[0] if len(meshes) == 1 else trimesh.util.concatenate(meshes)
+
+    if isinstance(loaded, list):
+        meshes = [mesh for mesh in loaded if isinstance(mesh, trimesh.Trimesh) and len(mesh.vertices) > 0]
+        if not meshes:
+            raise HTTPException(status_code=400, detail="No valid mesh geometry found in uploaded file")
+        return meshes[0] if len(meshes) == 1 else trimesh.util.concatenate(meshes)
+
+    raise HTTPException(status_code=400, detail="Unsupported 3D file content")
+
+
+def analyze_mesh(file_bytes: bytes, extension: str) -> Dict[str, float]:
+    mesh = mesh_from_file_bytes(file_bytes, extension)
+
+    if len(mesh.vertices) == 0:
+        raise HTTPException(status_code=400, detail="Empty mesh uploaded")
+
+    scale_to_mm = normalize_length_scale_to_mm(getattr(mesh, "units", None))
+
+    bounds = mesh.bounds
+    dimensions = (bounds[1] - bounds[0]) * scale_to_mm
+
+    raw_volume = float(abs(mesh.volume))
+    if raw_volume <= 0:
+        try:
+            raw_volume = float(abs(mesh.convex_hull.volume))
+        except Exception:
+            raw_volume = 0.0
+
+    if raw_volume <= 0:
+        raise HTTPException(status_code=400, detail="Could not compute model volume from this file")
+
+    volume_mm3 = raw_volume * (scale_to_mm ** 3)
+    volume_cm3 = volume_mm3 / 1000.0
+
+    return {
+        "computedDimensionsX": round(float(dimensions[0]), 3),
+        "computedDimensionsY": round(float(dimensions[1]), 3),
+        "computedDimensionsZ": round(float(dimensions[2]), 3),
+        "computedVolume": round(float(volume_cm3), 6),
+    }
+
+
+def estimate_pricing(volume_cm3: float, material: str, infill_percent: int, quantity: int) -> Dict[str, float]:
+    density = DENSITY_G_CM3.get(material, 1.2)
+    infill_factor = max(0.0, min(float(infill_percent), 100.0)) / 100.0
+    safe_quantity = max(1, int(quantity))
+
+    estimated_weight_per_part_g = volume_cm3 * density * infill_factor
+    estimated_weight_total_g = estimated_weight_per_part_g * safe_quantity
+
+    material_rate = MATERIAL_RATE_QAR_PER_KG.get(material, 120.0)
+    setup_fee = SETUP_FEE_QAR_STANDARD if material in {"PLA", "ASA"} else SETUP_FEE_QAR_ADVANCED
+
+    material_cost = (estimated_weight_total_g / 1000.0) * material_rate
+    subtotal = HANDLING_FEE_QAR + setup_fee + material_cost
+    estimated_total = subtotal * MARGIN_MULTIPLIER
+
+    return {
+        "estimatedWeightG": round(estimated_weight_total_g, 3),
+        "estimatedPriceQAR": round(estimated_total, 2),
+        "handlingFeeQAR": round(HANDLING_FEE_QAR, 2),
+        "setupFeeQAR": round(setup_fee, 2),
+        "materialCostQAR": round(material_cost, 2),
+        "marginMultiplier": MARGIN_MULTIPLIER,
+    }
+
+
 def serialize_order(row: Dict[str, Any]) -> Dict[str, Any]:
     return {
         "id": row.get("id"),
@@ -97,6 +219,7 @@ def serialize_order(row: Dict[str, Any]) -> Dict[str, Any]:
         "computedDimensionsZ": row.get("computed_dimensions_z"),
         "computedVolume": row.get("computed_volume"),
         "estimatedWeightG": row.get("estimated_weight_g"),
+        "estimatedPriceQAR": row.get("estimated_price_qar"),
         "quotedPriceQAR": row.get("quoted_price_qar"),
         "internalNotes": row.get("internal_notes"),
         "lastUpdatedAt": row.get("last_updated_at"),
@@ -245,6 +368,38 @@ async def public_inventory():
     return inventory
 
 
+@api_router.post("/public/analyze-model")
+async def analyze_model(
+    file: UploadFile = File(...),
+    quantity: int = Form(1),
+    material: str = Form("PLA"),
+    infillPercent: int = Form(20),
+):
+    extension = file.filename.split(".")[-1].lower() if file.filename and "." in file.filename else ""
+    if extension not in ALLOWED_FILE_EXTENSIONS:
+        raise HTTPException(status_code=400, detail="Only .STL and .3MF files are allowed")
+
+    file_bytes = await file.read()
+    max_size_mb = int(os.environ.get("MAX_UPLOAD_MB", "75"))
+    max_bytes = max_size_mb * 1024 * 1024
+    if len(file_bytes) > max_bytes:
+        raise HTTPException(status_code=400, detail=f"File exceeds {max_size_mb}MB limit")
+
+    analysis = analyze_mesh(file_bytes, extension)
+    pricing = estimate_pricing(
+        volume_cm3=analysis["computedVolume"],
+        material=material,
+        infill_percent=infillPercent,
+        quantity=quantity,
+    )
+
+    return {
+        "fileName": file.filename,
+        **analysis,
+        **pricing,
+    }
+
+
 @api_router.post("/public/orders")
 async def submit_order(
     request: Request,
@@ -279,6 +434,14 @@ async def submit_order(
     max_bytes = max_size_mb * 1024 * 1024
     if len(file_bytes) > max_bytes:
         raise HTTPException(status_code=400, detail=f"File exceeds {max_size_mb}MB limit")
+
+    mesh_analysis = analyze_mesh(file_bytes, extension)
+    pricing = estimate_pricing(
+        volume_cm3=mesh_analysis["computedVolume"],
+        material=material,
+        infill_percent=infillPercent,
+        quantity=quantity,
+    )
 
     _, service_client = require_supabase_clients()
     inventory = await fetch_inventory(service_client)
@@ -324,8 +487,12 @@ async def submit_order(
         "computed_dimensions_x": None,
         "computed_dimensions_y": None,
         "computed_dimensions_z": None,
-        "computed_volume": None,
-        "estimated_weight_g": None,
+        "computed_volume": mesh_analysis["computedVolume"],
+        "estimated_weight_g": pricing["estimatedWeightG"],
+        "estimated_price_qar": pricing["estimatedPriceQAR"],
+        "computed_dimensions_x": mesh_analysis["computedDimensionsX"],
+        "computed_dimensions_y": mesh_analysis["computedDimensionsY"],
+        "computed_dimensions_z": mesh_analysis["computedDimensionsZ"],
         "quoted_price_qar": None,
         "internal_notes": None,
         "last_updated_at": now_iso(),
@@ -374,6 +541,12 @@ async def submit_order(
         "orderShortCode": order_short_code,
         "status": "NEW",
         "whatsappChatLink": build_whatsapp_link(order_short_code),
+        "estimatedPriceQAR": pricing["estimatedPriceQAR"],
+        "estimatedWeightG": pricing["estimatedWeightG"],
+        "computedVolume": mesh_analysis["computedVolume"],
+        "computedDimensionsX": mesh_analysis["computedDimensionsX"],
+        "computedDimensionsY": mesh_analysis["computedDimensionsY"],
+        "computedDimensionsZ": mesh_analysis["computedDimensionsZ"],
         "message": "Quote submitted successfully",
     }
 
@@ -561,6 +734,9 @@ async def export_orders_csv(
             "Infill %",
             "Color",
             "Quoted Price (QAR)",
+            "Estimated Price (QAR)",
+            "Estimated Weight (g)",
+            "Computed Volume (cm3)",
         ]
     )
 
@@ -577,6 +753,9 @@ async def export_orders_csv(
                 row.get("infill_percent"),
                 row.get("color"),
                 row.get("quoted_price_qar") if row.get("quoted_price_qar") is not None else "",
+                row.get("estimated_price_qar") if row.get("estimated_price_qar") is not None else "",
+                row.get("estimated_weight_g") if row.get("estimated_weight_g") is not None else "",
+                row.get("computed_volume") if row.get("computed_volume") is not None else "",
             ]
         )
 
