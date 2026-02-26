@@ -6,12 +6,16 @@ Production-ready marketing website + quote intake flow + admin operations dashbo
 
 ### Public Website
 - Premium brand homepage (hero, about, how it works, materials, FAQ, contact)
+- Quote flow embedded on Home (`#quote`) so **Get Quote** buttons scroll directly to the quotation section
 - Terms and Privacy pages
 - Mobile-first responsive layout
 
 ### Quote Flow (Multi-step)
 - 7-step quote flow with progress indicator
 - File upload (.STL / .3MF) with drag-drop and validation
+- In-browser 3D model preview after upload
+- Model geometry analysis (dimensions + volume)
+- Live pre-submit price estimate based on material, infill, quantity, and model volume
 - Quantity, material, infill, color, customer details, review
 - Live order summary card
 - Confirmation screen with order short code + optional WhatsApp deep link
@@ -22,6 +26,7 @@ Production-ready marketing website + quote intake flow + admin operations dashbo
   - File type and file size validation
   - Basic anti-bot honeypot field
   - In-memory rate limiting per IP
+- Model analysis endpoint (`/api/public/analyze-model`) for volume + dimensions + estimate
 - Supabase integration placeholders for:
   - Postgres order persistence
   - Private storage upload
@@ -131,6 +136,7 @@ sudo supervisorctl restart frontend
 
 ### Public
 - `GET /api/public/inventory`
+- `POST /api/public/analyze-model` (multipart form)
 - `POST /api/public/orders` (multipart form)
 
 ### Admin
@@ -150,3 +156,8 @@ sudo supervisorctl restart frontend
 ## Notes
 - If Supabase credentials are not set, integration routes return `503 Service temporarily unavailable` safely.
 - Uploaded files are intended to remain private; admin downloads are signed and time-limited.
+- Estimation formula:
+  - Handling fee: **15 QAR**
+  - Setup fee: **15 QAR** for PLA/ASA, **40 QAR** for PC/PA12-CF/TPU
+  - Material rates: **80 QAR/kg PLA**, **100 QAR/kg ASA**, **120 QAR/kg others**
+  - Final estimate = `(handling + setup + material_cost) × 1.5`
