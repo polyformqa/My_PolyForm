@@ -121,6 +121,7 @@ export const ModelViewer3D = ({ file, selectedColor = "Other/Not sure" }) => {
         setError("");
         const extension = getExt(file.name);
         const buffer = await file.arrayBuffer();
+        const materialColor = getColorFromName(selectedColor);
 
         if (extension === "stl") {
           const { STLLoader } = await import("three/examples/jsm/loaders/STLLoader.js");
@@ -129,7 +130,7 @@ export const ModelViewer3D = ({ file, selectedColor = "Other/Not sure" }) => {
           geometry.computeVertexNormals();
           const mesh = new THREE.Mesh(
             geometry,
-            new THREE.MeshStandardMaterial({ color: colorMap[selectedColor] || "#0f172a", metalness: 0.25, roughness: 0.5 }),
+            new THREE.MeshStandardMaterial({ color: materialColor, metalness: 0.25, roughness: 0.5 }),
           );
           addObject(mesh);
           return;
@@ -143,7 +144,7 @@ export const ModelViewer3D = ({ file, selectedColor = "Other/Not sure" }) => {
           object.traverse((child) => {
             if (child.isMesh) {
               child.material = new THREE.MeshStandardMaterial({
-                color: colorMap[selectedColor] || "#0f172a",
+                color: materialColor,
                 metalness: 0.2,
                 roughness: 0.6,
               });
