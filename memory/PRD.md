@@ -41,9 +41,18 @@ Total = (Handling Fee + Setup Fee + Material Cost) * 1.5
 - [x] Update order status (NEW, REVIEWING, QUOTED, etc.)
 - [x] Add quoted price and internal notes
 - [x] Download uploaded 3D files
-- [x] Inventory management (toggle materials/colors availability)
 - [x] CSV export of orders
 - [x] Logout functionality
+
+### Materials & Pricing Management (Completed 2025-02-26)
+- [x] Global pricing settings (handling fee, margin multiplier)
+- [x] Add/remove materials
+- [x] Edit material pricing (price per kg, setup fee)
+- [x] Edit material properties (density)
+- [x] Toggle material availability
+- [x] Material-dependent colors (each material has its own color set)
+- [x] Add/remove colors per material
+- [x] Toggle color availability per material
 
 ## API Endpoints
 
