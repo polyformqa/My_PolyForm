@@ -25,6 +25,7 @@ const quoteSchema = z.object({
   customerEmail: z.string().email(),
   customerWhatsapp: z.string().min(6),
   notes: z.string().optional(),
+  website: z.string().optional(),
 });
 
 const steps = ["Upload", "Quantity", "Material", "Strength", "Color", "Details", "Review"];
@@ -69,6 +70,7 @@ export const QuotePage = () => {
       customerEmail: "",
       customerWhatsapp: "",
       notes: "",
+      website: "",
     },
   });
 
@@ -83,9 +85,7 @@ export const QuotePage = () => {
       try {
         const data = await api.getInventory();
         setInventory(data);
-      } catch {
-        toast.error("Could not load live inventory. Showing defaults.");
-      }
+      } catch {}
     };
     loadInventory();
   }, []);
@@ -153,6 +153,7 @@ export const QuotePage = () => {
       formData.append("customerEmail", payload.customerEmail);
       formData.append("customerWhatsapp", payload.customerWhatsapp);
       formData.append("notes", payload.notes || "");
+      formData.append("website", payload.website || "");
 
       const response = await api.submitQuote(formData);
       setConfirmation(response);
@@ -406,6 +407,7 @@ export const QuotePage = () => {
           </CardHeader>
 
           <CardContent className="space-y-6">
+            <input type="text" className="hidden" tabIndex={-1} autoComplete="off" {...register("website")} data-testid="quote-bot-protection-field" />
             <div className="step-enter" data-testid={`quote-step-${currentStep}`}>
               {renderStepContent()}
             </div>
