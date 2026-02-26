@@ -1,8 +1,8 @@
-import { Link } from "react-router-dom";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { QuotePage } from "@/pages/QuotePage";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { MATERIALS } from "@/lib/constants";
@@ -28,7 +28,7 @@ export const HomePage = () => {
       <SiteHeader />
 
       <main>
-        <section className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:items-center lg:px-8 lg:py-24" data-testid="home-hero-section">
+        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24" data-testid="home-hero-section">
           <div className="space-y-6">
             <p className="text-sm font-semibold uppercase tracking-[0.22em] text-slate-500" data-testid="home-hero-kicker">
               High-Precision 3D Printing in Qatar
@@ -41,12 +41,12 @@ export const HomePage = () => {
               engineering-focused materials, and responsive support.
             </p>
             <div className="flex flex-wrap gap-4">
-              <Link to="/quote" data-testid="home-hero-get-quote-link">
+              <a href="#quote" data-testid="home-hero-get-quote-link">
                 <Button className="h-12 rounded-full bg-orange-500 px-8 text-base font-bold text-white hover:bg-orange-600" data-testid="home-hero-get-quote-button">
                   Get Quote
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
-              </Link>
+              </a>
               <a href="#how-it-works" data-testid="home-hero-how-link">
                 <Button variant="outline" className="h-12 rounded-full px-8 text-base" data-testid="home-hero-how-button">
                   How it works
@@ -54,15 +54,10 @@ export const HomePage = () => {
               </a>
             </div>
           </div>
+        </section>
 
-          <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl" data-testid="home-hero-image-card">
-            <img
-              src="https://images.pexels.com/photos/33866372/pexels-photo-33866372.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=900&w=1400"
-              alt="3D printer production"
-              className="h-full w-full object-cover"
-              data-testid="home-hero-image"
-            />
-          </div>
+        <section className="mx-auto max-w-7xl px-4 pb-4 sm:px-6 lg:px-8" data-testid="home-quote-section">
+          <QuotePage embedded />
         </section>
 
         <section id="about" className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8" data-testid="home-about-section">
@@ -109,9 +104,9 @@ export const HomePage = () => {
             <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl" data-testid="home-materials-title">
               Materials
             </h2>
-            <Link to="/quote" className="text-sm font-semibold text-orange-600 hover:text-orange-700" data-testid="home-materials-cta-link">
+            <a href="#quote" className="text-sm font-semibold text-orange-600 hover:text-orange-700" data-testid="home-materials-cta-link">
               Start your quote
-            </Link>
+            </a>
           </div>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {MATERIALS.map((material) => (
@@ -157,11 +152,11 @@ export const HomePage = () => {
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
-                <Link to="/quote" data-testid="home-contact-quote-link">
+                <a href="#quote" data-testid="home-contact-quote-link">
                   <Button className="h-12 rounded-full bg-orange-500 px-8 font-semibold text-white hover:bg-orange-600" data-testid="home-contact-quote-button">
                     Get Quote
                   </Button>
-                </Link>
+                </a>
                 <a href="mailto:hello@polyform.qa" data-testid="home-contact-email-link">
                   <Button variant="secondary" className="h-12 rounded-full px-8 font-semibold" data-testid="home-contact-email-button">
                     Email us
