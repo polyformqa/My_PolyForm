@@ -65,7 +65,6 @@ DEFAULT_MATERIAL_COLORS = {
 # Default global settings
 DEFAULT_SETTINGS = {
     "handling_fee": 15.0,
-    "shipping_fee": 0.0,
     "margin_multiplier": 1.5,
     "infill_base_solid_ratio": 0.22,
 }
@@ -203,7 +202,6 @@ async def estimate_pricing(volume_cm3: float, material_name: str, infill_percent
     price_per_kg = material.get("price_per_kg", 120.0)
     setup_fee = material.get("setup_fee", 15.0)
     handling_fee = settings.get("handling_fee", 15.0)
-    shipping_fee = settings.get("shipping_fee", 0.0)
     margin_multiplier = settings.get("margin_multiplier", 1.5)
     infill_base_solid_ratio = settings.get("infill_base_solid_ratio", 0.22)
     
