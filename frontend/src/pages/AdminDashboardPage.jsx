@@ -123,16 +123,42 @@ export const AdminDashboardPage = () => {
   return (
     <div className="admin-grid-bg min-h-screen text-slate-100" data-testid="admin-dashboard-page">
       <header className="border-b border-slate-800 bg-slate-950/90" data-testid="admin-dashboard-header">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orange-400" data-testid="admin-dashboard-kicker">
-              POLYFORM ADMIN
-            </p>
-            <h1 className="text-2xl font-extrabold" data-testid="admin-dashboard-title">
-              Orders Dashboard
-            </h1>
+        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orange-400" data-testid="admin-dashboard-kicker">
+                POLYFORM ADMIN
+              </p>
+              <h1 className="text-xl font-extrabold sm:text-2xl" data-testid="admin-dashboard-title">
+                Orders Dashboard
+              </h1>
+            </div>
+            <div className="flex items-center gap-2">
+              <p className="hidden text-sm text-slate-300 sm:block" data-testid="admin-dashboard-user-email">
+                {localStorage.getItem("polyform_admin_email") || "Admin"}
+              </p>
+              <Button
+                variant="outline"
+                className="h-9 rounded-full border-slate-700 bg-slate-900 px-3 text-sm text-slate-100 sm:h-10 sm:px-4"
+                onClick={logout}
+                data-testid="admin-logout-button"
+              >
+                Logout
+              </Button>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="mt-3 flex gap-2 sm:mt-0 sm:hidden">
+            <Button
+              variant="outline"
+              className="h-9 flex-1 rounded-full border-slate-700 bg-slate-900 text-sm text-slate-100"
+              onClick={() => navigate("/admin/materials")}
+              data-testid="admin-materials-button-mobile"
+            >
+              <Settings className="mr-1.5 h-4 w-4" />
+              Materials
+            </Button>
+          </div>
+          <div className="mt-2 hidden sm:block">
             <Button
               variant="outline"
               className="h-10 rounded-full border-slate-700 bg-slate-900 text-slate-100"
@@ -141,17 +167,6 @@ export const AdminDashboardPage = () => {
             >
               <Settings className="mr-2 h-4 w-4" />
               Materials & Pricing
-            </Button>
-            <p className="text-sm text-slate-300" data-testid="admin-dashboard-user-email">
-              {localStorage.getItem("polyform_admin_email") || "Admin"}
-            </p>
-            <Button
-              variant="outline"
-              className="h-10 rounded-full border-slate-700 bg-slate-900 text-slate-100"
-              onClick={logout}
-              data-testid="admin-logout-button"
-            >
-              Logout
             </Button>
           </div>
         </div>

@@ -91,18 +91,19 @@ export const AdminOrderDetailPage = () => {
   return (
     <div className="admin-grid-bg min-h-screen text-slate-100" data-testid="admin-order-detail-page">
       <header className="border-b border-slate-800 bg-slate-950/90" data-testid="admin-order-header">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <div>
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
+          <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orange-400" data-testid="admin-order-kicker">
               Order Detail
             </p>
-            <h1 className="text-2xl font-extrabold" data-testid="admin-order-title">
+            <h1 className="truncate text-lg font-extrabold sm:text-2xl" data-testid="admin-order-title">
               {order.orderShortCode}
             </h1>
           </div>
-          <Link to="/admin" data-testid="admin-order-back-link">
-            <Button variant="outline" className="h-10 rounded-full border-slate-700 bg-slate-900 text-slate-100" data-testid="admin-order-back-button">
-              Back to dashboard
+          <Link to="/admin" data-testid="admin-order-back-link" className="shrink-0">
+            <Button variant="outline" className="h-9 rounded-full border-slate-700 bg-slate-900 px-3 text-sm text-slate-100 sm:h-10 sm:px-5" data-testid="admin-order-back-button">
+              <span className="hidden sm:inline">Back to dashboard</span>
+              <span className="sm:hidden">Back</span>
             </Button>
           </Link>
         </div>

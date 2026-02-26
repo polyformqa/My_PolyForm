@@ -5,7 +5,7 @@ import { MATERIALS, ORDER_STATUSES } from "@/lib/constants";
 
 export const AdminOrderFilters = ({ filters, onChange, onApply, onReset, onExport, loading }) => {
   return (
-    <div className="grid gap-3 rounded-2xl border border-slate-700 bg-slate-900/80 p-4 lg:grid-cols-6" data-testid="admin-order-filters">
+    <div className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-700 bg-slate-900/80 p-4 sm:grid-cols-2 lg:grid-cols-6" data-testid="admin-order-filters">
       <Input
         value={filters.search}
         onChange={(event) => onChange("search", event.target.value)}
