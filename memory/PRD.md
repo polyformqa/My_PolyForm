@@ -59,7 +59,7 @@ Total = (Handling Fee + Setup Fee + Material Cost) * 1.5
 ### Public
 - `GET /api/` - API root
 - `GET /api/health` - Health check
-- `GET /api/public/inventory` - Get available materials/colors
+- `GET /api/public/inventory` - Get available materials with their colors
 - `POST /api/public/analyze-model` - Upload & analyze 3D file
 - `POST /api/public/orders` - Submit quote request
 
@@ -72,9 +72,16 @@ Total = (Handling Fee + Setup Fee + Material Cost) * 1.5
 - `GET /api/admin/orders/{id}/download-url` - Get file download URL
 - `GET /api/admin/files/{order_id}/{filename}` - Download file
 - `GET /api/admin/orders-export.csv` - Export orders as CSV
-- `GET /api/admin/inventory` - Get inventory
-- `PATCH /api/admin/inventory/materials/{name}` - Toggle material
-- `PATCH /api/admin/inventory/colors/{name}` - Toggle color
+- `GET /api/admin/inventory` - Get full inventory with pricing
+- `GET /api/admin/settings` - Get global pricing settings
+- `PATCH /api/admin/settings` - Update global pricing settings
+- `GET /api/admin/materials` - List all materials
+- `POST /api/admin/materials` - Create new material
+- `PATCH /api/admin/materials/{name}` - Update material
+- `DELETE /api/admin/materials/{name}` - Delete material
+- `POST /api/admin/materials/{name}/colors` - Add color to material
+- `PATCH /api/admin/materials/{name}/colors/{color}` - Toggle color
+- `DELETE /api/admin/materials/{name}/colors/{color}` - Remove color
 
 ## Database Schema (MongoDB)
 
