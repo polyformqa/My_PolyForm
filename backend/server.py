@@ -55,6 +55,7 @@ HANDLING_FEE_QAR = 15.0
 SETUP_FEE_QAR_STANDARD = 15.0
 SETUP_FEE_QAR_ADVANCED = 40.0
 MARGIN_MULTIPLIER = 1.5
+INFILL_BASE_SOLID_RATIO = 0.22
 
 
 class InMemoryRateLimiter:
@@ -170,16 +171,17 @@ def analyze_mesh(file_bytes: bytes, extension: str) -> Dict[str, float]:
         "computedDimensionsX": round(float(dimensions[0]), 3),
         "computedDimensionsY": round(float(dimensions[1]), 3),
         "computedDimensionsZ": round(float(dimensions[2]), 3),
-        "computedVolume": round(float(volume_cm3), 6),
+        "computedVolume": round(float(volume_cm3), 2),
     }
 
 
 def estimate_pricing(volume_cm3: float, material: str, infill_percent: int, quantity: int) -> Dict[str, float]:
     density = DENSITY_G_CM3.get(material, 1.2)
     infill_factor = max(0.0, min(float(infill_percent), 100.0)) / 100.0
+    effective_solid_ratio = min(1.0, INFILL_BASE_SOLID_RATIO + ((1.0 - INFILL_BASE_SOLID_RATIO) * infill_factor))
     safe_quantity = max(1, int(quantity))
 
-    estimated_weight_per_part_g = volume_cm3 * density * infill_factor
+    estimated_weight_per_part_g = volume_cm3 * density * effective_solid_ratio
     estimated_weight_total_g = estimated_weight_per_part_g * safe_quantity
 
     material_rate = MATERIAL_RATE_QAR_PER_KG.get(material, 120.0)
