@@ -74,6 +74,7 @@ const defaultMaterialConfig = {
   "PA12-CF": { density: 1.1, rate: 120, setup: 40 },
 };
 
+// Known CSS classes for common colors
 const colorClassMap = {
   White: "bg-white border-slate-300",
   Black: "bg-gray-900",
@@ -84,7 +85,49 @@ const colorClassMap = {
   Green: "bg-green-500",
   Yellow: "bg-yellow-400",
   Gray: "bg-gray-500",
+  Grey: "bg-gray-500",
   Clear: "bg-gradient-to-br from-white to-slate-200 border-slate-300",
+  Purple: "bg-purple-500",
+  Violet: "bg-violet-500",
+  Brown: "bg-amber-700",
+  Beige: "bg-amber-200",
+  Navy: "bg-blue-900",
+  Teal: "bg-teal-500",
+  Cyan: "bg-cyan-500",
+  Magenta: "bg-fuchsia-500",
+  Gold: "bg-yellow-600",
+  Silver: "bg-slate-400",
+};
+
+// Get color class or generate inline style for unknown colors
+const getColorStyle = (colorName) => {
+  if (!colorName) return { className: "bg-slate-200", style: {} };
+  
+  const normalized = colorName.trim();
+  
+  // Check known colors
+  if (colorClassMap[normalized]) {
+    return { className: colorClassMap[normalized], style: {} };
+  }
+  
+  // Check case-insensitive
+  const lowerName = normalized.toLowerCase();
+  for (const [key, value] of Object.entries(colorClassMap)) {
+    if (key.toLowerCase() === lowerName) {
+      return { className: value, style: {} };
+    }
+  }
+  
+  // Generate a color from the string for unknown colors
+  let hash = 0;
+  for (let i = 0; i < normalized.length; i++) {
+    hash = normalized.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const h = Math.abs(hash % 360);
+  return { 
+    className: "", 
+    style: { backgroundColor: `hsl(${h}, 70%, 50%)` } 
+  };
 };
 
 const round2 = (value) => Number(value || 0).toFixed(2);
