@@ -597,7 +597,7 @@ async def submit_order(
     pricing = None
     if extension not in {"step", "stp"}:
         try:
-            mesh_analysis = analyze_mesh(file_bytes, extension)
+            mesh_analysis = await asyncio.to_thread(analyze_mesh, file_bytes, extension)
             pricing = await estimate_pricing(
                 volume_cm3=mesh_analysis["computedVolume"],
                 material_name=material,
