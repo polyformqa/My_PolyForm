@@ -57,14 +57,31 @@ Total = Handling Fee + Shipping Fee + Setup Fee + (Material Cost × Margin Multi
 - [x] Add/remove colors per material
 - [x] Toggle color availability per material
 
+### Gallery / Portfolio
+- [x] Admin gallery management (upload photos with titles)
+- [x] Public gallery page at /gallery
+- [x] Gallery link in site header navigation
+- [x] Gallery button in admin dashboard
+
+### File Format Support
+- [x] STL and 3MF files (full analysis + 3D preview)
+- [x] OBJ files (full analysis + 3D preview)
+- [x] STEP/STP files (upload accepted, manual quoting, no 3D preview)
+
+### 3D Model Viewer
+- [x] Free rotation on all axes (no plane restriction)
+- [x] Color preview matching selected material color
+
 ## API Endpoints
 
 ### Public
 - `GET /api/` - API root
 - `GET /api/health` - Health check
 - `GET /api/public/inventory` - Get available materials with colors, descriptions, best_for
-- `POST /api/public/analyze-model` - Upload & analyze 3D file
+- `POST /api/public/analyze-model` - Upload & analyze 3D file (.STL, .3MF, .OBJ, .STEP)
 - `POST /api/public/orders` - Submit quote request
+- `GET /api/public/gallery` - Get all gallery items
+- `GET /api/gallery/images/{filename}` - Serve gallery image
 
 ### Admin (JWT Protected)
 - `POST /api/admin/login` - Admin authentication
@@ -85,6 +102,9 @@ Total = Handling Fee + Shipping Fee + Setup Fee + (Material Cost × Margin Multi
 - `POST /api/admin/materials/{name}/colors` - Add color to material
 - `PATCH /api/admin/materials/{name}/colors/{color}` - Toggle color
 - `DELETE /api/admin/materials/{name}/colors/{color}` - Remove color
+- `POST /api/admin/gallery` - Upload gallery item (title + image)
+- `GET /api/admin/gallery` - List gallery items
+- `DELETE /api/admin/gallery/{id}` - Delete gallery item
 
 ## Database Schema (MongoDB)
 
