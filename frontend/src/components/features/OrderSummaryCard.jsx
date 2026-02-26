@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { INFILL_OPTIONS } from "@/lib/constants";
 
 const formatDims = (analysis) => {
   if (!analysis?.computedDimensionsX) return "—";
@@ -7,11 +8,16 @@ const formatDims = (analysis) => {
 
 const format2 = (value) => Number(value || 0).toFixed(2);
 
+const strengthLabel = (infill) => {
+  const match = INFILL_OPTIONS.find((o) => o.value === Number(infill));
+  return match ? match.label : "—";
+};
+
 export const OrderSummaryCard = ({ values, fileName, analysis, estimate }) => {
   const rows = [
     { label: "Material", value: values.material || "—" },
     { label: "Color", value: values.color || "—" },
-    { label: "Infill", value: values.infillPercent ? `${values.infillPercent}%` : "—" },
+    { label: "Print Strength", value: strengthLabel(values.infillPercent) },
     { label: "Quantity", value: values.quantity || "—" },
     { label: "File", value: fileName || "Upload file" },
     { label: "Est. Weight", value: estimate?.estimatedWeightG ? `${format2(estimate.estimatedWeightG)} g` : "— g" },
