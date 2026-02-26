@@ -142,6 +142,7 @@ export const QuotePage = ({ embedded = false }) => {
   const [file, setFile] = useState(null);
   const [fileError, setFileError] = useState("");
   const [analyzing, setAnalyzing] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [confirmation, setConfirmation] = useState(null);
   const [analysis, setAnalysis] = useState(null);
