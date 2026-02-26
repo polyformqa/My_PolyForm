@@ -572,7 +572,7 @@ export const QuotePage = ({ embedded = false }) => {
               ["File", file?.name || "—"],
               ["Quantity", values.quantity],
               ["Material", values.material],
-              ["Infill", `${values.infillPercent}%`],
+              ["Print Strength", INFILL_OPTIONS.find((o) => o.value === Number(values.infillPercent))?.label || "—"],
               ["Color", values.color],
               ["Volume", analysis?.computedVolume ? `${round2(analysis.computedVolume)} cm³` : "—"],
               ["Estimated Price", liveEstimate?.estimatedPriceQAR ? `${liveEstimate.estimatedPriceQAR} QAR` : "—"],
