@@ -6,7 +6,6 @@ import { AdminLoginPage } from "@/pages/AdminLoginPage";
 import { AdminOrderDetailPage } from "@/pages/AdminOrderDetailPage";
 import { HomePage } from "@/pages/HomePage";
 import { PrivacyPage } from "@/pages/PrivacyPage";
-import { QuotePage } from "@/pages/QuotePage";
 import { TermsPage } from "@/pages/TermsPage";
 
 const ProtectedAdminRoute = ({ children }) => {
@@ -23,7 +22,7 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/quote" element={<QuotePage />} />
+          <Route path="/quote" element={<Navigate to="/#quote" replace />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/admin/login" element={<AdminLoginPage />} />
