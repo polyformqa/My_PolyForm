@@ -489,7 +489,7 @@ export const QuotePage = ({ embedded = false }) => {
         </div>
 
         <h1 className="text-3xl font-extrabold text-slate-900" data-testid="quote-confirmation-title">
-          Thank you. Your Order ID is {confirmation.orderShortCode}
+          Thank you. Your Order ID is {confirmation?.orderShortCode}
         </h1>
 
         <p className="text-sm text-slate-600" data-testid="quote-confirmation-message">
@@ -499,13 +499,13 @@ export const QuotePage = ({ embedded = false }) => {
         <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5" data-testid="quote-confirmation-order-meta">
           <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Estimated price</p>
           <p className="mt-2 text-2xl font-extrabold text-orange-600" data-testid="quote-confirmation-estimated-price">
-            {confirmation.estimatedPriceQAR ? `${confirmation.estimatedPriceQAR} QAR` : "—"}
+            {confirmation?.estimatedPriceQAR ? `${confirmation.estimatedPriceQAR} QAR` : "—"}
           </p>
         </div>
 
         <div className="flex flex-wrap gap-3">
-          {confirmation.whatsappChatLink ? (
-            <a href={confirmation.whatsappChatLink} target="_blank" rel="noreferrer" data-testid="quote-confirmation-whatsapp-link">
+          {confirmation?.whatsappChatLink ? (
+            <a href={confirmation?.whatsappChatLink} target="_blank" rel="noreferrer" data-testid="quote-confirmation-whatsapp-link">
               <Button className="h-12 rounded-full bg-orange-500 px-7 text-white hover:bg-orange-600" data-testid="quote-confirmation-whatsapp-button">
                 Open WhatsApp chat
               </Button>
