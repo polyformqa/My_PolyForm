@@ -5,6 +5,8 @@ const formatDims = (analysis) => {
   return `${analysis.computedDimensionsX} × ${analysis.computedDimensionsY} × ${analysis.computedDimensionsZ} mm`;
 };
 
+const format2 = (value) => Number(value || 0).toFixed(2);
+
 export const OrderSummaryCard = ({ values, fileName, analysis, estimate }) => {
   const rows = [
     { label: "Material", value: values.material || "—" },
@@ -12,8 +14,8 @@ export const OrderSummaryCard = ({ values, fileName, analysis, estimate }) => {
     { label: "Infill", value: values.infillPercent ? `${values.infillPercent}%` : "—" },
     { label: "Quantity", value: values.quantity || "—" },
     { label: "File", value: fileName || "Upload file" },
-    { label: "Est. Weight", value: estimate?.estimatedWeightG ? `${estimate.estimatedWeightG} g` : "— g" },
-    { label: "Volume", value: analysis?.computedVolume ? `${analysis.computedVolume} cm³` : "—" },
+    { label: "Est. Weight", value: estimate?.estimatedWeightG ? `${format2(estimate.estimatedWeightG)} g` : "— g" },
+    { label: "Volume", value: analysis?.computedVolume ? `${format2(analysis.computedVolume)} cm³` : "—" },
     { label: "Dimensions", value: formatDims(analysis) },
     { label: "Estimated Price", value: estimate?.estimatedPriceQAR ? `${estimate.estimatedPriceQAR} QAR` : "—" },
   ];
