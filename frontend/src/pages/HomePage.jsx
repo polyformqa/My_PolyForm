@@ -67,7 +67,7 @@ export const HomePage = () => {
         <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16" data-testid="home-hero-section">
           <div className="text-center">
             <p className="text-sm font-semibold uppercase tracking-[0.22em] text-slate-500" data-testid="home-hero-kicker">
-              Professional 3D Printing in Qatar
+              Professional 3D Printing in Qatar <span className="inline-block">🇶🇦</span>
             </p>
             <h1 className="mt-4 text-4xl font-extrabold leading-tight text-slate-900 sm:text-5xl lg:text-6xl" data-testid="home-hero-title">
               From Design to <span className="text-[#F5A623]">Reality</span>
