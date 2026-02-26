@@ -454,7 +454,7 @@ export const QuotePage = ({ embedded = false }) => {
           )}
 
           {/* Continue Button — sticky on mobile */}
-          <div className="sticky bottom-20 z-30 sm:static" data-testid="quote-step1-actions">
+          <div className="sticky bottom-4 z-30 sm:static" data-testid="quote-step1-actions">
             <Button
               type="button"
               className="h-14 w-full rounded-2xl bg-slate-900 text-base font-bold text-white shadow-lg hover:bg-slate-800 sm:h-12 sm:rounded-full"
@@ -524,7 +524,7 @@ export const QuotePage = ({ embedded = false }) => {
           </Card>
 
           {/* Submit — sticky on mobile */}
-          <div className="sticky bottom-20 z-30 sm:static" data-testid="quote-step2-actions">
+          <div className="sticky bottom-4 z-30 sm:static" data-testid="quote-step2-actions">
             <Button
               type="button"
               className="h-14 w-full rounded-2xl bg-[#F5A623] text-base font-bold text-white shadow-lg hover:bg-[#E09000] sm:h-12 sm:rounded-full"

@@ -105,7 +105,7 @@ const WhatsAppButton = () => (
     href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`}
     target="_blank"
     rel="noopener noreferrer"
-    className="fixed bottom-28 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-all hover:bg-[#20bd5a] hover:shadow-xl sm:bottom-6 sm:right-6"
+    className="fixed bottom-20 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-all hover:bg-[#20bd5a] hover:shadow-xl sm:bottom-6 sm:right-6"
     data-testid="whatsapp-floating-button"
     aria-label="Chat on WhatsApp"
   >
