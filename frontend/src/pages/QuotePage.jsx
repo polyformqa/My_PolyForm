@@ -415,26 +415,33 @@ export const QuotePage = ({ embedded = false }) => {
 
     if (currentStep === 4) {
       return (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" data-testid="quote-infill-grid">
-          {INFILL_OPTIONS.map((option) => {
-            const selected = Number(values.infillPercent) === option.value;
-            return (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => {
-                  setValue("infillPercent", option.value, { shouldValidate: true });
-                }}
-                className={cn(
-                  "h-14 rounded-xl border px-3 text-sm font-bold transition-colors",
-                  selected ? "border-[#F5A623] bg-[#F5A623] text-white" : "border-slate-300 bg-white text-slate-800",
-                )}
-                data-testid={`quote-infill-${option.value}`}
-              >
-                {option.label}
-              </button>
-            );
-          })}
+        <div className="space-y-4">
+          <div>
+            <h3 className="text-base font-bold text-slate-800">Print Strength</h3>
+            <p className="text-sm text-slate-500">Choose the internal fill density of your part</p>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" data-testid="quote-infill-grid">
+            {INFILL_OPTIONS.map((option) => {
+              const selected = Number(values.infillPercent) === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => {
+                    setValue("infillPercent", option.value, { shouldValidate: true });
+                  }}
+                  className={cn(
+                    "flex flex-col items-center justify-center rounded-xl border px-3 py-4 transition-colors",
+                    selected ? "border-[#F5A623] bg-[#F5A623] text-white" : "border-slate-300 bg-white text-slate-800",
+                  )}
+                  data-testid={`quote-infill-${option.value}`}
+                >
+                  <span className="text-sm font-bold">{option.label}</span>
+                  <span className={cn("mt-1 text-xs", selected ? "text-white/80" : "text-slate-500")}>{option.description}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       );
     }
