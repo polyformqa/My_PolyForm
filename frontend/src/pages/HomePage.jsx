@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, Upload, Settings, Send, Box, Package } from "lucide-react";
+import { ArrowRight, CheckCircle2, Upload, Settings, Send, Box, Package, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -17,7 +17,11 @@ const faqItems = [
   },
   {
     question: "Can I request engineering-grade materials?",
-    answer: "Yes. We offer PLA, ASA, PC, PA12-CF, and TPU depending on current availability.",
+    answer: "Yes. We offer PLA, ASA, PC, PA12-CF, TPU, PPS-CF, and PPA-CF depending on current availability.",
+  },
+  {
+    question: "Do you offer design services?",
+    answer: "Yes! If you need help designing a part or have a concept you'd like us to model, reach out via WhatsApp and we'll discuss your requirements.",
   },
 ];
 
@@ -74,17 +78,74 @@ const processSteps = [
   { icon: Package, label: "Deliver", description: "Ready for pickup/delivery" },
 ];
 
+// WhatsApp number - replace with actual number
+const WHATSAPP_NUMBER = "97412345678";
+const WHATSAPP_MESSAGE = "Hi POLYFORM! I have a question about your 3D printing services.";
+
+const WhatsAppButton = () => (
+  <a
+    href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-white shadow-lg transition-all hover:bg-[#20bd5a] hover:shadow-xl"
+    data-testid="whatsapp-floating-button"
+  >
+    <MessageCircle className="h-6 w-6 fill-white" />
+    <span className="font-semibold">WhatsApp Us</span>
+  </a>
+);
+
+const HeroBackground = () => (
+  <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+    {/* Gradient orbs */}
+    <div className="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-[#F5A623]/20 blur-3xl" />
+    <div className="absolute top-20 -left-20 h-72 w-72 rounded-full bg-blue-500/10 blur-3xl" />
+    <div className="absolute bottom-0 right-1/4 h-64 w-64 rounded-full bg-[#F5A623]/10 blur-3xl" />
+    
+    {/* Grid pattern */}
+    <div 
+      className="absolute inset-0 opacity-[0.03]"
+      style={{
+        backgroundImage: `linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)`,
+        backgroundSize: '60px 60px',
+      }}
+    />
+    
+    {/* Decorative 3D shapes */}
+    <svg className="absolute right-10 top-32 h-32 w-32 text-[#F5A623]/20 sm:right-20 sm:h-48 sm:w-48" viewBox="0 0 100 100" fill="none">
+      <path d="M50 5L95 30V70L50 95L5 70V30L50 5Z" stroke="currentColor" strokeWidth="2" fill="currentColor" fillOpacity="0.1"/>
+      <path d="M50 5L50 95" stroke="currentColor" strokeWidth="1" strokeOpacity="0.5"/>
+      <path d="M5 30L95 70" stroke="currentColor" strokeWidth="1" strokeOpacity="0.3"/>
+      <path d="M95 30L5 70" stroke="currentColor" strokeWidth="1" strokeOpacity="0.3"/>
+    </svg>
+    
+    <svg className="absolute left-5 bottom-20 h-24 w-24 text-slate-300/30 sm:left-16 sm:h-36 sm:w-36" viewBox="0 0 100 100" fill="none">
+      <rect x="20" y="20" width="60" height="60" rx="4" stroke="currentColor" strokeWidth="2" fill="currentColor" fillOpacity="0.05"/>
+      <rect x="30" y="30" width="40" height="40" rx="2" stroke="currentColor" strokeWidth="1" strokeOpacity="0.5"/>
+    </svg>
+    
+    <svg className="absolute right-1/4 bottom-10 h-20 w-20 text-blue-400/20 sm:h-28 sm:w-28" viewBox="0 0 100 100" fill="none">
+      <circle cx="50" cy="50" r="40" stroke="currentColor" strokeWidth="2" fill="currentColor" fillOpacity="0.1"/>
+      <circle cx="50" cy="50" r="25" stroke="currentColor" strokeWidth="1" strokeOpacity="0.5"/>
+    </svg>
+  </div>
+);
+
 export const HomePage = () => {
   return (
     <div id="top" className="mesh-background min-h-screen" data-testid="home-page">
       <SiteHeader />
+      <WhatsAppButton />
 
       <main>
         {/* Hero Section with How It Works */}
-        <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16" data-testid="home-hero-section">
-          <div className="text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.22em] text-slate-500" data-testid="home-hero-kicker">
-              Professional 3D Printing in Qatar <span className="inline-block">🇶🇦</span>
+        <section className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-20" data-testid="home-hero-section">
+          <HeroBackground />
+          
+          <div className="relative text-center">
+            <p className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.22em] text-slate-500" data-testid="home-hero-kicker">
+              Professional 3D Printing in Qatar
+              <span className="text-3xl leading-none">🇶🇦</span>
             </p>
             <h1 className="mt-4 text-4xl font-extrabold leading-tight text-slate-900 sm:text-5xl lg:text-6xl" data-testid="home-hero-title">
               From Design to <span className="text-[#F5A623]">Reality</span>
@@ -95,7 +156,7 @@ export const HomePage = () => {
           </div>
 
           {/* How It Works Flow */}
-          <div className="mt-12" data-testid="home-how-it-works-flow">
+          <div className="relative mt-12" data-testid="home-how-it-works-flow">
             <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
               {processSteps.map((step, index) => (
                 <div key={step.label} className="flex items-center">
@@ -118,16 +179,22 @@ export const HomePage = () => {
           </div>
 
           {/* CTA Buttons */}
-          <div className="mt-10 flex flex-wrap justify-center gap-4">
+          <div className="relative mt-10 flex flex-wrap justify-center gap-4">
             <a href="#quote" data-testid="home-hero-get-quote-link">
               <Button className="h-12 rounded-full bg-[#F5A623] px-8 text-base font-bold text-white hover:bg-[#E09000]" data-testid="home-hero-get-quote-button">
                 Get Quote Now
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </a>
-            <a href="#materials" data-testid="home-hero-materials-link">
-              <Button variant="outline" className="h-12 rounded-full border-slate-300 px-8 text-base" data-testid="home-hero-materials-button">
-                View Materials
+            <a 
+              href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hi POLYFORM! I need help designing a custom part.")}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="home-hero-design-link"
+            >
+              <Button variant="outline" className="h-12 rounded-full border-[#25D366] bg-white px-8 text-base text-[#25D366] hover:bg-[#25D366] hover:text-white" data-testid="home-hero-design-button">
+                <MessageCircle className="mr-2 h-5 w-5" />
+                Need Custom Design?
               </Button>
             </a>
           </div>
@@ -230,9 +297,15 @@ export const HomePage = () => {
                     Get Quote
                   </Button>
                 </a>
-                <a href="mailto:hello@polyform.qa" data-testid="home-contact-email-link">
-                  <Button variant="secondary" className="h-12 rounded-full px-8 font-semibold" data-testid="home-contact-email-button">
-                    Email us
+                <a 
+                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="home-contact-whatsapp-link"
+                >
+                  <Button className="h-12 rounded-full bg-[#25D366] px-8 font-semibold text-white hover:bg-[#20bd5a]" data-testid="home-contact-whatsapp-button">
+                    <MessageCircle className="mr-2 h-5 w-5" />
+                    WhatsApp Us
                   </Button>
                 </a>
               </div>
