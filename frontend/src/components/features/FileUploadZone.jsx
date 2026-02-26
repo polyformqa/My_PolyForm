@@ -5,9 +5,11 @@ import { cn } from "@/lib/utils";
 export const FileUploadZone = ({ file, onFileSelect, error }) => {
   const inputRef = useRef(null);
   const [dragActive, setDragActive] = useState(false);
+  const [inputKey, setInputKey] = useState(0);
 
   const handleFile = (nextFile) => {
     if (!nextFile) return;
+    setInputKey((k) => k + 1);
     onFileSelect(nextFile);
   };
 
@@ -47,9 +49,9 @@ export const FileUploadZone = ({ file, onFileSelect, error }) => {
         </div>
       </button>
       <input
+        key={inputKey}
         ref={inputRef}
         type="file"
-        accept=".stl,.3mf,.obj,.step,.stp"
         className="hidden"
         onChange={(event) => handleFile(event.target.files?.[0])}
         data-testid="quote-file-input"
