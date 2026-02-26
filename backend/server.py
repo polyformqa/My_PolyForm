@@ -131,9 +131,7 @@ async def ensure_inventory_seed(service_client) -> None:
         for item in DEFAULT_COLORS
     ]
     await supabase_execute(
-        service_client.table("inventory").upsert,
-        records,
-        on_conflict="item_type,item_name",
+        service_client.table("inventory").upsert(records, on_conflict="item_type,item_name").execute
     )
     await supabase_execute(service_client.table("inventory").select("item_type").limit(1).execute)
 
@@ -293,7 +291,7 @@ async def submit_order(
             service_client.storage.from_(bucket_name).upload,
             storage_path,
             file_bytes,
-            {"content-type": file.content_type or "application/octet-stream", "upsert": "false"},
+            {"content-type": file.content_type or "application/octet-stream", "upsert": False},
         )
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"File upload failed: {exc}") from exc
@@ -477,7 +475,7 @@ async def update_order(
         updates["internal_notes"] = payload.internalNotes
 
     response = await supabase_execute(
-        service_client.table("orders").update(updates).eq("id", order_id).execute
+        service_client.table("orders").update(updates).eq("id", order_id).select("*").execute
     )
     rows = response.data or []
     if not rows:
@@ -594,6 +592,7 @@ async def update_inventory_item(item_type: str, item_name: str, available: bool)
         .update({"available": available, "updated_at": now_iso()})
         .eq("item_type", item_type)
         .eq("item_name", item_name)
+        .select("*")
         .execute
     )
     rows = response.data or []
