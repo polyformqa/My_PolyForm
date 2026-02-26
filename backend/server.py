@@ -940,6 +940,8 @@ async def create_material(
         "setup_fee": payload.setupFee,
         "available": True,
         "colors": [{"name": c, "available": True} for c in payload.colors],
+        "description": payload.description or "",
+        "best_for": payload.bestFor or "",
         "created_at": now_iso(),
         "updated_at": now_iso(),
     }
