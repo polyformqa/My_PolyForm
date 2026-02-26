@@ -29,11 +29,11 @@ const OrderCard = ({ order, onOpenOrder }) => (
       <div className="flex gap-4 text-xs text-slate-400">
         <span data-testid={`admin-order-material-${order.id}`}>{order.material}</span>
         <span data-testid={`admin-order-quantity-${order.id}`}>Qty: {order.quantity}</span>
-        {order.customerEmail && (
-          <span className="max-w-[140px] truncate" data-testid={`admin-order-email-${order.id}`}>
-            {order.customerEmail}
+        {order.estimatedPriceQAR ? (
+          <span className="font-semibold text-orange-400" data-testid={`admin-order-estimate-${order.id}`}>
+            {order.estimatedPriceQAR.toFixed(2)} QAR
           </span>
-        )}
+        ) : null}
       </div>
       <ChevronRight className="h-4 w-4 text-slate-500" />
     </div>
@@ -75,6 +75,7 @@ export const AdminOrdersTable = ({ orders, onOpenOrder, loading }) => {
               <TableHead className="text-slate-400">Status</TableHead>
               <TableHead className="text-slate-400">Material</TableHead>
               <TableHead className="text-slate-400">Qty</TableHead>
+              <TableHead className="text-slate-400">Estimate</TableHead>
               <TableHead className="text-slate-400">Customer</TableHead>
               <TableHead className="text-slate-400">Created</TableHead>
               <TableHead className="text-slate-400">Action</TableHead>
@@ -91,6 +92,9 @@ export const AdminOrdersTable = ({ orders, onOpenOrder, loading }) => {
                 </TableCell>
                 <TableCell data-testid={`admin-order-material-${order.id}`}>{order.material}</TableCell>
                 <TableCell data-testid={`admin-order-quantity-${order.id}`}>{order.quantity}</TableCell>
+                <TableCell className="font-semibold text-orange-400" data-testid={`admin-order-estimate-${order.id}`}>
+                  {order.estimatedPriceQAR ? `${order.estimatedPriceQAR.toFixed(2)} QAR` : "—"}
+                </TableCell>
                 <TableCell className="max-w-[220px] truncate" data-testid={`admin-order-email-${order.id}`}>
                   {order.customerEmail}
                 </TableCell>
