@@ -2,12 +2,20 @@ import { ArrowRight, CheckCircle2, Upload, Send, MessageCircle } from "lucide-re
 
 const Printer3D = ({ className, strokeWidth = 2 }) => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className}>
-    <rect x="2" y="8" width="20" height="8" rx="2" />
-    <path d="M6 8V3h12v5" />
-    <path d="M6 16v5h12v-5" />
-    <line x1="9" y1="13" x2="15" y2="13" />
-    <line x1="9" y1="11" x2="15" y2="11" />
-    <circle cx="18" cy="12" r="0.5" fill="currentColor" />
+    {/* Frame uprights */}
+    <line x1="4" y1="3" x2="4" y2="21" />
+    <line x1="20" y1="3" x2="20" y2="21" />
+    {/* Top bar */}
+    <line x1="4" y1="3" x2="20" y2="3" />
+    {/* Gantry bar with nozzle */}
+    <line x1="4" y1="9" x2="20" y2="9" />
+    <line x1="12" y1="9" x2="12" y2="12" />
+    <polygon points="10.5,12 13.5,12 12,14.5" fill="currentColor" stroke="none" />
+    {/* Build plate */}
+    <rect x="6" y="17" width="12" height="2" rx="0.5" />
+    {/* Printed layers on plate */}
+    <line x1="8" y1="17" x2="16" y2="17" />
+    <line x1="9" y1="15.5" x2="15" y2="15.5" />
   </svg>
 );
 import { Button } from "@/components/ui/button";
