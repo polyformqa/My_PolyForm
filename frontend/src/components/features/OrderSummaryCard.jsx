@@ -15,9 +15,9 @@ export const OrderSummaryCard = ({ values, fileName, analysis, estimate }) => {
     { label: "Quantity", value: values.quantity || "—" },
     { label: "File", value: fileName || "Upload file" },
     { label: "Est. Weight", value: estimate?.estimatedWeightG ? `${format2(estimate.estimatedWeightG)} g` : "— g" },
-    { label: "Volume", value: analysis?.computedVolume ? `${format2(analysis.computedVolume)} cm³` : "—" },
+    { label: "Est. Volume", value: analysis?.computedVolume ? `${format2(analysis.computedVolume)} cm³` : "—" },
     { label: "Dimensions", value: formatDims(analysis) },
-    { label: "Estimated Price", value: estimate?.estimatedPriceQAR ? `${estimate.estimatedPriceQAR} QAR` : "—" },
+    { label: "Est. Price", value: estimate?.estimatedPriceQAR ? `${estimate.estimatedPriceQAR} QAR` : "—" },
   ];
 
   return (
