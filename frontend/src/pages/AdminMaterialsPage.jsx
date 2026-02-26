@@ -323,6 +323,8 @@ const AddMaterialForm = ({ onAdd, onCancel }) => {
   const [setupFee, setSetupFee] = useState(15);
   const [density, setDensity] = useState(1.2);
   const [colors, setColors] = useState("");
+  const [description, setDescription] = useState("");
+  const [bestFor, setBestFor] = useState("");
   const [saving, setSaving] = useState(false);
 
   const handleSubmit = async () => {
@@ -339,6 +341,8 @@ const AddMaterialForm = ({ onAdd, onCancel }) => {
         setupFee: Number(setupFee),
         density: Number(density),
         colors: colorList,
+        description: description,
+        bestFor: bestFor,
       });
       toast.success(`Material "${name}" created`);
     } catch (err) {
