@@ -29,6 +29,7 @@ export const api = {
   analyzeModel: async (formData) => {
     const { data } = await publicApi.post("/public/analyze-model", formData, {
       headers: { "Content-Type": "multipart/form-data" },
+      timeout: 120000,
     });
     return data;
   },

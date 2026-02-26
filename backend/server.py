@@ -530,7 +530,14 @@ async def analyze_model(
             "computedVolume": 0,
         }
 
-    analysis = analyze_mesh(file_bytes, extension)
+    try:
+        analysis = await asyncio.to_thread(analyze_mesh, file_bytes, extension)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        print(f"[analyze-model] Unexpected error analyzing {file.filename}: {exc}")
+        raise HTTPException(status_code=400, detail="Unable to analyze this file. It may be corrupted or contain unsupported geometry.")
+
     pricing = await estimate_pricing(
         volume_cm3=analysis["computedVolume"],
         material_name=material,
