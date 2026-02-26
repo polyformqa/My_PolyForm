@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, Upload, Send, Package, MessageCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, Upload, Send, Printer, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -73,7 +73,7 @@ const materialDetails = [
 const processSteps = [
   { num: "1", icon: Upload, label: "Upload & Configure", description: "Drop your 3D file and pick material, color & strength" },
   { num: "2", icon: Send, label: "Get a Quote", description: "Receive a price estimate for review" },
-  { num: "3", icon: Package, label: "We Print & Deliver", description: "Precision-printed and shipped to you" },
+  { num: "3", icon: Printer, label: "We Print & Deliver", description: "Precision-printed and shipped to you" },
 ];
 
 // WhatsApp number - replace with actual number
