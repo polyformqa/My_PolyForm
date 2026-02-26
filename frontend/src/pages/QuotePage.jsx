@@ -79,7 +79,7 @@ const colorClassMap = {
   Black: "bg-gray-900",
   Red: "bg-red-500",
   Blue: "bg-blue-500",
-  Orange: "bg-orange-500",
+  Orange: "bg-[#F5A623]",
   Pink: "bg-pink-400",
   Green: "bg-green-500",
   Yellow: "bg-yellow-400",
@@ -330,8 +330,8 @@ export const QuotePage = ({ embedded = false }) => {
   const renderStepContent = () => {
     if (currentStep === 1) {
       return (
-        <div className="rounded-2xl border border-orange-200 bg-orange-50 p-4" data-testid="quote-upload-step-content">
-          <p className="text-sm font-semibold text-orange-700" data-testid="quote-upload-step-help-text">
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4" data-testid="quote-upload-step-content">
+          <p className="text-sm font-semibold text-[#E09000]" data-testid="quote-upload-step-help-text">
             Upload your file above. Then click <strong>Next</strong> to continue with quantity, material, and other options below the viewer.
           </p>
         </div>
@@ -379,17 +379,17 @@ export const QuotePage = ({ embedded = false }) => {
                   }}
                   className={cn(
                     "flex flex-col items-start rounded-xl border p-4 text-left transition-all",
-                    selected ? "border-orange-500 bg-orange-50 ring-2 ring-orange-200" : "border-slate-200 bg-white hover:border-slate-300",
+                    selected ? "border-[#F5A623] bg-amber-50 ring-2 ring-amber-200" : "border-slate-200 bg-white hover:border-slate-300",
                     !item.available && "cursor-not-allowed bg-slate-100 opacity-60",
                   )}
                   data-testid={`quote-material-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
                 >
                   <div className="flex w-full items-center justify-between">
-                    <span className={cn("text-base font-bold", selected ? "text-orange-700" : "text-slate-800")}>
+                    <span className={cn("text-base font-bold", selected ? "text-[#E09000]" : "text-slate-800")}>
                       {item.name}
                     </span>
                     {desc && (
-                      <span className={cn("text-xs font-medium", selected ? "text-orange-600" : "text-slate-500")}>
+                      <span className={cn("text-xs font-medium", selected ? "text-[#F5A623]" : "text-slate-500")}>
                         {desc.short}
                       </span>
                     )}
@@ -427,7 +427,7 @@ export const QuotePage = ({ embedded = false }) => {
                 }}
                 className={cn(
                   "h-14 rounded-xl border px-3 text-sm font-bold transition-colors",
-                  selected ? "border-orange-500 bg-orange-500 text-white" : "border-slate-300 bg-white text-slate-800",
+                  selected ? "border-[#F5A623] bg-[#F5A623] text-white" : "border-slate-300 bg-white text-slate-800",
                 )}
                 data-testid={`quote-infill-${option.value}`}
               >
@@ -461,7 +461,7 @@ export const QuotePage = ({ embedded = false }) => {
                   onClick={() => setValue("color", item.name, { shouldValidate: true })}
                   className={cn(
                     "flex h-11 min-w-[100px] items-center justify-center rounded-full border px-4 text-xs font-semibold transition-all",
-                    selected ? "ring-2 ring-orange-400 ring-offset-2" : "",
+                    selected ? "ring-2 ring-[#F5A623] ring-offset-2" : "",
                     !isOther && colorClass,
                     isOther && "bg-slate-100 text-slate-600",
                     item.name === "White" && "text-slate-700",
@@ -573,7 +573,7 @@ export const QuotePage = ({ embedded = false }) => {
 
         <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5" data-testid="quote-confirmation-order-meta">
           <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Estimated price</p>
-          <p className="mt-2 text-2xl font-extrabold text-orange-600" data-testid="quote-confirmation-estimated-price">
+          <p className="mt-2 text-2xl font-extrabold text-[#F5A623]" data-testid="quote-confirmation-estimated-price">
             {confirmation?.estimatedPriceQAR ? `${confirmation.estimatedPriceQAR} QAR` : "—"}
           </p>
         </div>
@@ -581,7 +581,7 @@ export const QuotePage = ({ embedded = false }) => {
         <div className="flex flex-wrap gap-3">
           {confirmation?.whatsappChatLink ? (
             <a href={confirmation?.whatsappChatLink} target="_blank" rel="noreferrer" data-testid="quote-confirmation-whatsapp-link">
-              <Button className="h-12 rounded-full bg-orange-500 px-7 text-white hover:bg-orange-600" data-testid="quote-confirmation-whatsapp-button">
+              <Button className="h-12 rounded-full bg-[#F5A623] px-7 text-white hover:bg-[#E09000]" data-testid="quote-confirmation-whatsapp-button">
                 Open WhatsApp chat
               </Button>
             </a>
@@ -644,7 +644,7 @@ export const QuotePage = ({ embedded = false }) => {
                 </div>
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Live Estimate</p>
-                  <p className="text-lg font-bold text-orange-600" data-testid="quote-analysis-estimate-value">
+                  <p className="text-lg font-bold text-[#F5A623]" data-testid="quote-analysis-estimate-value">
                     {liveEstimate?.estimatedPriceQAR ? `${liveEstimate.estimatedPriceQAR} QAR` : "—"}
                   </p>
                 </div>
@@ -683,7 +683,7 @@ export const QuotePage = ({ embedded = false }) => {
             ) : (
               <Button
                 type="button"
-                className="h-12 rounded-full bg-orange-500 px-7 text-white hover:bg-orange-600"
+                className="h-12 rounded-full bg-[#F5A623] px-7 text-white hover:bg-[#E09000]"
                 onClick={submit}
                 disabled={submitting || analyzing}
                 data-testid="quote-submit-button"
