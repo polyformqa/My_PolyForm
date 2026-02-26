@@ -26,6 +26,11 @@ export const api = {
     return data;
   },
 
+  getPublicSettings: async () => {
+    const { data } = await publicApi.get("/public/settings");
+    return data;
+  },
+
   analyzeModel: async (formData, onUploadProgress) => {
     const { data } = await publicApi.post("/public/analyze-model", formData, {
       headers: { "Content-Type": "multipart/form-data" },
