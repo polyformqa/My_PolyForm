@@ -96,8 +96,9 @@ const processSteps = [
 ];
 
 // WhatsApp number - replace with actual number
-const WHATSAPP_NUMBER = "97412345678";
+const WHATSAPP_NUMBER = "97466711805";
 const WHATSAPP_MESSAGE = "Hi POLYFORM! I have a question about your 3D printing services.";
+const POLYFORM_EMAIL = "info@polyform.qa";
 
 const WhatsAppButton = () => (
   <a
