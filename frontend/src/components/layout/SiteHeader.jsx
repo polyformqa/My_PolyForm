@@ -40,14 +40,14 @@ export const SiteHeader = () => {
           </a>
         </nav>
 
-        <Link to="/quote" data-testid="nav-get-quote-link">
+        <a href={isHome ? "#quote" : "/#quote"} data-testid="nav-get-quote-link">
           <Button
             className="h-12 rounded-full bg-slate-900 px-8 text-sm font-bold tracking-[0.16em] uppercase text-white hover:bg-slate-800"
             data-testid="nav-get-quote-button"
           >
             Get Quote
           </Button>
-        </Link>
+        </a>
       </div>
     </header>
   );
