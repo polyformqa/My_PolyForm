@@ -515,7 +515,6 @@ async def public_settings():
         settings = DEFAULT_SETTINGS
     return {
         "handlingFee": settings.get("handling_fee", 15.0),
-        "shippingFee": settings.get("shipping_fee", 0.0),
         "marginMultiplier": settings.get("margin_multiplier", 1.5),
     }
 
