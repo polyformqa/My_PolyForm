@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, Clock3, ShieldCheck, Wrench } from "lucide-react";
+import { ArrowRight, CheckCircle2, Upload, Settings, Send, Printer, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -49,88 +49,79 @@ const materialDetails = [
   },
 ];
 
+const processSteps = [
+  { icon: Upload, label: "Upload", description: "Upload your 3D file" },
+  { icon: Settings, label: "Configure", description: "Choose material & options" },
+  { icon: Send, label: "Submit", description: "Get instant estimate" },
+  { icon: Printer, label: "Print", description: "We produce your part" },
+  { icon: Package, label: "Deliver", description: "Ready for pickup/delivery" },
+];
+
 export const HomePage = () => {
   return (
     <div id="top" className="mesh-background min-h-screen" data-testid="home-page">
       <SiteHeader />
 
       <main>
-        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24" data-testid="home-hero-section">
-          <div className="relative overflow-hidden rounded-[2rem] border border-slate-200 bg-white/95 p-8 shadow-sm sm:p-12">
-            <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-orange-100/70 blur-3xl" />
-            <div className="pointer-events-none absolute -left-20 bottom-0 h-44 w-44 rounded-full bg-slate-200/60 blur-3xl" />
+        {/* Hero Section with How It Works */}
+        <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16" data-testid="home-hero-section">
+          <div className="text-center">
+            <p className="text-sm font-semibold uppercase tracking-[0.22em] text-slate-500" data-testid="home-hero-kicker">
+              Professional 3D Printing in Qatar
+            </p>
+            <h1 className="mt-4 text-4xl font-extrabold leading-tight text-slate-900 sm:text-5xl lg:text-6xl" data-testid="home-hero-title">
+              From Design to <span className="text-[#F5A623]">Reality</span>
+            </h1>
+            <p className="mx-auto mt-4 max-w-2xl text-base text-slate-600 sm:text-lg" data-testid="home-hero-description">
+              Upload your 3D model, get an instant quote, and we'll bring your ideas to life with precision manufacturing.
+            </p>
+          </div>
 
-            <div className="relative grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
-              <div className="space-y-6">
-                <p className="text-sm font-semibold uppercase tracking-[0.22em] text-slate-500" data-testid="home-hero-kicker">
-                  High-Precision 3D Printing in Qatar
-                </p>
-                <h1 className="text-4xl font-extrabold leading-tight text-slate-900 sm:text-5xl lg:text-6xl" data-testid="home-hero-title">
-                  Limitless Ideas in <span className="text-orange-500">Solid Form</span>
-                </h1>
-                <p className="max-w-2xl text-sm text-slate-600 sm:text-base" data-testid="home-hero-description">
-                  POLYFORM transforms your concepts into accurate, production-ready components with consistent quality,
-                  engineering-focused materials, and responsive support from quote to delivery.
-                </p>
-                <div className="flex flex-wrap gap-4">
-                  <a href="#quote" data-testid="home-hero-get-quote-link">
-                    <Button className="h-12 rounded-full bg-orange-500 px-8 text-base font-bold text-white hover:bg-orange-600" data-testid="home-hero-get-quote-button">
-                      Get Quote
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </Button>
-                  </a>
-                  <a href="#how-it-works" data-testid="home-hero-how-link">
-                    <Button variant="outline" className="h-12 rounded-full px-8 text-base" data-testid="home-hero-how-button">
-                      How it works
-                    </Button>
-                  </a>
+          {/* How It Works Flow */}
+          <div className="mt-12" data-testid="home-how-it-works-flow">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
+              {processSteps.map((step, index) => (
+                <div key={step.label} className="flex items-center">
+                  <div className="flex flex-col items-center">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-slate-200 bg-white shadow-sm sm:h-16 sm:w-16">
+                      <step.icon className="h-6 w-6 text-[#F5A623] sm:h-7 sm:w-7" />
+                    </div>
+                    <p className="mt-2 text-xs font-bold text-slate-800 sm:text-sm">{step.label}</p>
+                    <p className="hidden text-xs text-slate-500 sm:block">{step.description}</p>
+                  </div>
+                  {index < processSteps.length - 1 && (
+                    <div className="mx-1 flex h-14 items-center sm:mx-2 sm:h-16">
+                      <div className="h-0.5 w-4 bg-slate-300 sm:w-8" />
+                      <ArrowRight className="h-4 w-4 text-slate-400" />
+                    </div>
+                  )}
                 </div>
-              </div>
-
-              <div className="grid gap-3" data-testid="home-hero-highlights-grid">
-                {[
-                  {
-                    icon: Clock3,
-                    title: "Fast technical review",
-                    text: "Most quote requests are reviewed the same day.",
-                    testId: "home-hero-highlight-review",
-                  },
-                  {
-                    icon: ShieldCheck,
-                    title: "Engineering-grade materials",
-                    text: "Practical options for both prototypes and functional use.",
-                    testId: "home-hero-highlight-materials",
-                  },
-                  {
-                    icon: Wrench,
-                    title: "Built for real production",
-                    text: "From one-off parts to repeat batches with consistent quality.",
-                    testId: "home-hero-highlight-production",
-                  },
-                ].map((item) => (
-                  <Card key={item.title} className="rounded-2xl border-slate-200 bg-white/85 backdrop-blur">
-                    <CardContent className="flex items-start gap-3 p-4">
-                      <item.icon className="mt-1 h-5 w-5 text-orange-500" />
-                      <div>
-                        <p className="text-sm font-bold text-slate-900" data-testid={`${item.testId}-title`}>
-                          {item.title}
-                        </p>
-                        <p className="mt-1 text-xs text-slate-600" data-testid={`${item.testId}-text`}>
-                          {item.text}
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
+              ))}
             </div>
+          </div>
+
+          {/* CTA Buttons */}
+          <div className="mt-10 flex flex-wrap justify-center gap-4">
+            <a href="#quote" data-testid="home-hero-get-quote-link">
+              <Button className="h-12 rounded-full bg-[#F5A623] px-8 text-base font-bold text-white hover:bg-[#E09000]" data-testid="home-hero-get-quote-button">
+                Get Quote Now
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </a>
+            <a href="#materials" data-testid="home-hero-materials-link">
+              <Button variant="outline" className="h-12 rounded-full border-slate-300 px-8 text-base" data-testid="home-hero-materials-button">
+                View Materials
+              </Button>
+            </a>
           </div>
         </section>
 
+        {/* Quote Section */}
         <section className="mx-auto max-w-7xl px-4 pb-4 sm:px-6 lg:px-8" data-testid="home-quote-section">
           <QuotePage embedded />
         </section>
 
+        {/* About Section */}
         <section id="about" className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8" data-testid="home-about-section">
           <Card className="rounded-3xl border-slate-200 shadow-sm">
             <CardContent className="space-y-5 p-8 sm:p-12">
@@ -146,36 +137,13 @@ export const HomePage = () => {
           </Card>
         </section>
 
-        <section id="how-it-works" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8" data-testid="home-how-section">
-          <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl" data-testid="home-how-title">
-            How it works
-          </h2>
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {[
-              "Upload your STL or 3MF file and choose print settings.",
-              "Our team reviews your request and prepares a precise quote.",
-              "Approve and we move your part into production and delivery.",
-            ].map((item, index) => (
-              <Card key={item} className="rounded-2xl border-slate-200">
-                <CardContent className="space-y-4 p-6">
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-500" data-testid={`home-how-step-index-${index + 1}`}>
-                    Step {index + 1}
-                  </p>
-                  <p className="text-sm leading-relaxed text-slate-700" data-testid={`home-how-step-text-${index + 1}`}>
-                    {item}
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </section>
-
+        {/* Materials Section */}
         <section id="materials" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8" data-testid="home-materials-section">
           <div className="flex items-end justify-between gap-4">
             <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl" data-testid="home-materials-title">
               Materials
             </h2>
-            <a href="#quote" className="text-sm font-semibold text-orange-600 hover:text-orange-700" data-testid="home-materials-cta-link">
+            <a href="#quote" className="text-sm font-semibold text-[#F5A623] hover:text-[#E09000]" data-testid="home-materials-cta-link">
               Start your quote
             </a>
           </div>
@@ -184,7 +152,7 @@ export const HomePage = () => {
               <Card key={material.name} className="rounded-2xl border-slate-200">
                 <CardContent className="space-y-3 p-5">
                   <div className="flex items-center gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-orange-500" />
+                    <CheckCircle2 className="h-5 w-5 text-[#F5A623]" />
                     <span className="font-semibold text-slate-800" data-testid={`home-material-${material.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
                       {material.name}
                     </span>
@@ -201,6 +169,7 @@ export const HomePage = () => {
           </div>
         </section>
 
+        {/* FAQ Section */}
         <section id="faq" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8" data-testid="home-faq-section">
           <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl" data-testid="home-faq-title">
             Frequently asked questions
@@ -219,6 +188,7 @@ export const HomePage = () => {
           </Card>
         </section>
 
+        {/* Contact Section */}
         <section id="contact" className="mx-auto max-w-7xl px-4 pb-20 pt-14 sm:px-6 lg:px-8" data-testid="home-contact-section">
           <Card className="rounded-3xl border-slate-900 bg-slate-900 text-white shadow-xl">
             <CardContent className="flex flex-col gap-6 p-8 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
@@ -227,12 +197,12 @@ export const HomePage = () => {
                   Ready to build your next part?
                 </h2>
                 <p className="mt-2 text-sm text-slate-300" data-testid="home-contact-description">
-                  Send your file and requirements. We’ll follow up quickly with a clear quotation.
+                  Send your file and requirements. We'll follow up quickly with a clear quotation.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
                 <a href="#quote" data-testid="home-contact-quote-link">
-                  <Button className="h-12 rounded-full bg-orange-500 px-8 font-semibold text-white hover:bg-orange-600" data-testid="home-contact-quote-button">
+                  <Button className="h-12 rounded-full bg-[#F5A623] px-8 font-semibold text-white hover:bg-[#E09000]" data-testid="home-contact-quote-button">
                     Get Quote
                   </Button>
                 </a>
