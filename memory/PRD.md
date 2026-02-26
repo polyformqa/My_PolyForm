@@ -13,10 +13,11 @@ POLYFORM is a Qatar-based 3D printing service website that allows customers to u
 ## Core Features
 
 ### Public Website
-- [x] Homepage with hero section
+- [x] Homepage with hero section including "How It Works" visual flow
+- [x] POLYFORM logo in header
 - [x] Multi-step quote form integrated into homepage
 - [x] 3D file upload (.STL, .3MF) with drag/drop
-- [x] 3D model viewer using react-three-fiber
+- [x] 3D model viewer with real-time color preview (all colors: White, Black, Red, Blue, Orange, Pink, Green, Yellow, Gray, Clear)
 - [x] Live price estimation based on volume/material/infill
 - [x] Material selection with descriptions and ordering (basic to niche)
 - [x] Material-dependent color options
