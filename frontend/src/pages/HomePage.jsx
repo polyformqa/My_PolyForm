@@ -168,7 +168,7 @@ export const HomePage = () => {
               From Design to <span className="text-[#F5A623]">Reality</span>
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-base text-slate-600 sm:text-lg" data-testid="home-hero-description">
-              Upload your 3D model, get an instant quote, and we'll bring your ideas to life with precision manufacturing.
+              From high-temperature under-the-hood car parts to toys and keychains — we design and print it all with precision manufacturing.
             </p>
           </div>
 
