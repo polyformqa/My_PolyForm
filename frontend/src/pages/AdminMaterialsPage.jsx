@@ -76,7 +76,7 @@ const SettingsCard = ({ settings, onSave }) => {
             <Input
               type="number"
               min={1}
-              max={5}
+              max={20}
               step={0.1}
               value={marginMultiplier}
               onChange={(e) => setMarginMultiplier(e.target.value)}
