@@ -3,19 +3,20 @@ The user wants to build a production-ready website and backend for POLYFORM, a Q
 
 **PRODUCT REQUIREMENTS:**
 -   **Public Website:** A polished, Apple-like minimal site with a dark/navy/white theme and orange accents. It should include a Home page (hero, about, how it works, materials, FAQ, contact), a Get Quote flow, and simple Terms/Privacy pages.
--   **Get Quote Flow:** A multi-step form integrated into the home page for uploading 3D files (.STL, .3MF), selecting options (quantity, material, infill, color), and getting a live price estimate.
+-   **Get Quote Flow:** A multi-step form integrated into the home page for uploading 3D files (.STL, .3MF, .STEP, .OBJ), selecting options (quantity, material, infill, color), and getting a live price estimate.
 -   **Pricing Formula:** 
 -   **Backend & Database:** Store uploaded files and all quote/order metadata.
 -   **Admin Dashboard:** A secure admin area to view/manage orders, manage materials, control pricing (fees, margins), and manage inventory (material colors, availability). Material and color changes should reflect on the public quote form.
+-   **Portfolio/Gallery:** An admin-managed page to showcase photos of previously printed designs.
 -   **Notifications:** Send confirmation emails to the customer and admin on new quote submissions.
 -   **Tech Stack:** The user initially requested Next.js, TypeScript, and a Postgres-based backend. The agent implemented a React/FastAPI/MongoDB stack.
 
 **User's preferred language**: English
 
 **what currently exists?**
-A full-stack application with a React frontend and a FastAPI/MongoDB backend.
--   **Frontend:** A polished homepage with a hero section, a How it Works flow, a Materials section, and a floating WhatsApp button. The Get Quote functionality is integrated into the main page.
--   **Quote Form:** A multi-step process where users can upload a 3D file, see a 3D render, and select options. The form supports material-dependent colors, shows material descriptions, and provides a live price estimate.
+A feature-rich full-stack application with a React frontend and a FastAPI/MongoDB backend.
+-   **Frontend:** A polished homepage with a hero section, How it Works flow, Materials section, and a public gallery. The Get Quote functionality is integrated into the main page.
+-   **Quote Form:** A multi-step process supporting , , , and  file uploads. It features a free-rotating 3D model viewer, dynamic material/color options, and a live price estimate. The term Infill has been replaced with Print Strength with word-based options (e.g., Standard).
 -   **Backend:** FastAPI server with endpoints for file analysis (using usage: trimesh [-h] [-i] [-e EXPORT] [file_name]
 
 positional arguments:
@@ -26,82 +27,88 @@ options:
   -i, --interact        Get an interactive terminal with trimesh and loaded
                         geometry
   -e EXPORT, --export EXPORT
-                        Export a loaded geometry to a new file.), price calculation, quote submission, and a full suite of admin APIs.
--   **Admin Dashboard:** A comprehensive, JWT-secured admin area () that allows an admin to:
-    -   View and manage orders.
-    -   Manage global settings like Handling Fee, Shipping Fee, and Margin.
-    -   Perform full CRUD operations on materials (add/edit/delete).
-    -   Manage colors for each material independently (add/remove/toggle availability).
+                        Export a loaded geometry to a new file.), price calculation, quote submission, and a full suite of admin APIs. The backend now gracefully handles file types it cannot analyze (like STEP).
+-   **Admin Dashboard:** A comprehensive, JWT-secured, and mobile-responsive admin area () for full CRUD on materials, global pricing settings, order viewing, and gallery management.
+-   **Gallery:** A complete portfolio/gallery feature allowing an admin to upload project images with titles, which are then displayed on a public-facing  page.
 
 **Last working item**:
--   Last item agent was working: Implementing a batch of three user requests:
-    1.  Adding a Description and Best for text area for each material in the admin dashboard.
-    2.  Moving the estimation disclaimer from a top banner to a position directly above the order summary card in the quote form.
-    3.  Adding an Admin link to the website's footer.
+-   Last item agent was working: Investigating a user report that a specific  file causes an unable to analyze error during the quote process.
 -   Status: **IN PROGRESS**
 -   Agent Testing Done: N
--   Which testing method agent to use? screenshot tool
+-   Which testing method agent to use? manual testing by curl
 -   User Testing Done: N
 
 **All Pending/In progress Issue list**:
--   **Issue 1: Complete implementation of the user's latest 3 requests (P0)**
-    -   **Description:** The agent was in the middle of implementing the user's last set of requests. The backend models and API endpoints for material descriptions were updated. The frontend admin UI was being modified to include the new text area fields for editing and adding materials. The other two tasks (disclaimer location and footer link) have not been started.
-    -   **Attempted fixes:** The agent successfully updated the backend  model in  to include  and  fields and updated the corresponding Pydantic models and API endpoints. It then started editing  to add UI elements for these new fields.
+-   **Issue 1: Specific .3MF file fails analysis (P0)**
+    -   **Description:** The user provided a  file that fails the backend's analysis step, preventing a quote from being generated. The usage: trimesh [-h] [-i] [-e EXPORT] [file_name]
+
+positional arguments:
+  file_name
+
+options:
+  -h, --help            show this help message and exit
+  -i, --interact        Get an interactive terminal with trimesh and loaded
+                        geometry
+  -e EXPORT, --export EXPORT
+                        Export a loaded geometry to a new file. library is likely unable to parse this specific file.
+    -   **Attempted fixes:** The agent initiated a  command to send the file directly to the  endpoint to reproduce the error and get a backend traceback.
     -   **Next debug checklist:**
-        1.  Verify the changes in  are complete for both the Add Material form and the Edit Material card.
-        2.  Test the functionality by adding/editing a material's description via the admin UI and confirming it's saved to the database.
-        3.  Modify  to move the disclaimer component from the top of the page to the area just above the .
-        4.  Modify  to add a new  element for .
-    -   **Why fix this issue and what will be achieved with the fix?** This will complete the user's immediate requirements for content management and UI layout.
+        1.  Check the output of the  command.
+        2.  Examine the backend logs (==> /var/log/supervisor/backend.err.log <==
+
+==> /var/log/supervisor/backend.out.log <==) for the full error traceback from the usage: trimesh [-h] [-i] [-e EXPORT] [file_name]
+
+positional arguments:
+  file_name
+
+options:
+  -h, --help            show this help message and exit
+  -i, --interact        Get an interactive terminal with trimesh and loaded
+                        geometry
+  -e EXPORT, --export EXPORT
+                        Export a loaded geometry to a new file. library.
+        3.  In , wrap the  call within the  function in a broader  block.
+        4.  If an exception occurs, return a JSON response with an error message, similar to how unsupported STEP files are handled.
+    -   **Why fix this issue and what will be achieved with the fix?** This will make the application more robust by preventing crashes on corrupted or complex 3D files and providing a clear error message to the user.
     -   **Status:** IN PROGRESS
     -   **Is recurring issue?** N
-    -   **Should Test frontend/backend/both after fix?** both
+    -   **Should Test frontend/backend/both after fix?** backend
     -   **Blocked on other issue:** none
 
 **In progress Task List**:
--   **Task 1: Complete User Feedback Implementation (P0)**
-    -   **Where to resume:** The agent has updated the backend for material descriptions and started modifying the frontend. Resume by completing the UI changes in , then address the other two requests.
-    -   **What will be achieved with this?** This will give the admin full control over the material descriptions shown on the public site and improve the UI layout as requested.
-    -   **Status:** IN PROGRESS
-    -   **Should Test frontend/backend/both after fix?** both
-    -   **Blocked on something:** None.
+-   None.
 
 **Upcoming and Future Tasks**
 -   **Upcoming Tasks:**
-    -   **Email Notifications (P1):** Implement email sending (e.g., using Resend) to notify the admin of a new quote and the customer of their submission confirmation.
-    -   **Admin Order Management (P1):** While the dashboard exists, the functionality to update an order's status and add internal notes needs to be fully tested and potentially enhanced.
+    -   **Email Notifications (P1):** Implement email sending (e.g., using Resend) to notify the admin of a new quote and the customer of their submission confirmation. The user previously deferred this task.
+    -   **Admin Order Management (P1):** Enhance the admin dashboard to allow updating an order's status (e.g., Printing, Shipped) and adding internal notes.
 -   **Future Tasks:**
     -   **Static Pages (P2):** Create the  and  pages and link them in the footer.
-    -   **Security Enhancements (P2):** Implement rate limiting and/or a CAPTCHA (e.g., hCaptcha) on the quote submission form to prevent spam.
-    -   **Database Discussion (P2):** Clarify with the user if they approve of the MongoDB stack. Although they seem satisfied with the functionality, the initial request was for Postgres. If they still prefer Postgres, a migration would be a significant task.
+    -   **Security Enhancements (P2):** Implement rate limiting and/or a CAPTCHA on the quote submission form to prevent spam.
+    -   **Database Discussion (P2):** Clarify with the user if they approve of the MongoDB stack, as the initial request was for Postgres.
 
 **Completed work in this session**
--   **Admin System:** Built a complete, secure admin dashboard from scratch using JWT and MongoDB.
--   **Advanced Pricing & Material Control:** Implemented an admin page to manage global pricing (handling/shipping fees, margin) and perform full CRUD on materials and their associated colors.
--   **Dynamic Frontend:**
-    -   Quote form now fetches all materials, colors, and pricing from the backend.
-    -   Color selection is now dependent on the chosen material.
-    -   A dynamic color system was implemented to render any CSS color name added via the admin panel.
--   **UI/UX Enhancements (based on user feedback):**
-    -   Redesigned the homepage hero with a How It Works graphic flow, background visuals, and a larger company logo.
-    -   Added a floating WhatsApp button and a Need Custom Design? contact button.
-    -   Added material descriptions and an Engineering Grade badge with a distinct border.
-    -   Updated the pricing formula to apply the margin only to the material cost.
-    -   Refined the quote form layout, including bold titles, re-ordering materials, making email optional, and adding a disclaimer.
-    -   Matched the website's orange accent color to the logo.
--   **Testing:** Successfully used the testing agent to validate the entire admin functionality, creating a comprehensive test suite.
+-   **Feature: Multi-Format Upload:** Added support for  and  files in addition to  and .
+-   **Feature: Gallery/Portfolio:** Implemented a full-stack feature for an admin to upload and manage portfolio items (image, title) and a public page to display them.
+-   **Feature: Free 3D Model Rotation:** Removed axis restrictions on the 3D model viewer for a better user experience.
+-   **UX Improvement: Responsive Admin UI:** Overhauled the entire admin section (Dashboard, Order Details, Materials) to be fully responsive and usable on mobile devices, converting tables to card layouts on small screens.
+-   **UX Improvement: Print Strength:** Replaced the technical Infill % in the quote form with a user-friendly Print Strength label (e.g., Standard, Strong).
+-   **Bug Fix: Margin Multiplier:** Fixed a bug that capped the margin multiplier at 5, raising the limit to 20.
+-   **Bug Fix: Authenticated File Download:** Fixed a bug where downloading uploaded files from the admin panel failed due to missing auth tokens.
+-   **Bug Fix: File Upload Picker:** Resolved an issue where the OS file picker would not show certain 3D file types by removing the restrictive  attribute from the file input.
+-   **UI Cleanup:** Completed initial user requests by adding material description fields, moving a disclaimer, and removing a redundant admin link from the public header.
 
 **Earlier issues found/mentioned but not fixed**
--   **Tech Stack Deviation:** The project uses MongoDB, but the user originally requested Postgres. The user has not commented on this since the agent built the admin system on MongoDB. This should be clarified before considering the project complete.
+-   **Tech Stack Deviation:** The project uses MongoDB, but the user originally requested Postgres. This has not been discussed with or approved by the user.
 
 **Known issue recurrence from previous fork**
--   None. The critical environment issue from the previous fork was resolved by starting in a new workspace.
+-   None.
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
--   **Frontend:** React, Tailwind CSS, shadcn/ui, react-router, zustand (for state management)
+-   **Frontend:** React, Tailwind CSS, shadcn/ui, react-router, zustand, , , 
 -   **Backend:** FastAPI (Python), Pydantic, JWT (for auth)
 -   **Database:** MongoDB
 -   **3D Processing:** usage: trimesh [-h] [-i] [-e EXPORT] [file_name]
@@ -114,80 +121,81 @@ options:
   -i, --interact        Get an interactive terminal with trimesh and loaded
                         geometry
   -e EXPORT, --export EXPORT
-                        Export a loaded geometry to a new file. (backend), ,  (frontend)
+                        Export a loaded geometry to a new file. (backend)
 
 **key DB schema**
--   ** collection:**
-    -   : float
-    -   : float
-    -   : float
+-   ** collection:** (no changes)
+-   ** collection:** (no changes)
+-   ** collection:** (no changes)
 -   ** collection:**
     -   : string
-    -   : float
-    -   : float
-    -   : float
     -   : string
-    -   : string
-    -   : boolean
-    -   : array of objects 
--   ** collection:**
-    -   (Schema defined in original handoff)
+    -   : datetime
 
 **changes in tech stack**
 -   The application was built with a **FastAPI + MongoDB** backend, deviating from the user's initial request for a Postgres-based solution.
 
 **All files of reference**
--   : Contains all backend logic, including API routes, database models, and business logic for pricing and auth.
--   : The core frontend component for the entire quote generation process.
--   : The admin UI for managing pricing, materials, and colors.
--   : The main landing page component.
--   : The client-side API helper functions for communicating with the backend.
+-   : Contains all backend logic, including the new gallery endpoints and file upload handling.
+-   : The core quote generation component, updated for new file types and UI labels.
+-   : Logic for file selection and validation.
+-   : 3D viewer, updated for new loaders and free rotation.
+-   : Main admin landing page, now responsive.
+-   : New UI for managing the gallery.
+-   : New public page for displaying the gallery.
 
 **Areas that need refactoring**:
--   The  component is very large and manages a lot of state and logic. It could be broken down into smaller, more focused components for each step of the quote process.
+-   The  component remains very large and could be broken down into smaller components for better maintainability.
 
 **key api endpoints**
--   : Admin authentication.
--   : Public endpoint to fetch all available materials and colors for the quote form.
--   : Analyzes a 3D file and returns its volume and dimensions.
+-   : Analyzes a 3D file.
 -   : Submits a final quote request.
 -   **Admin CRUD Endpoints:**
-    -   
-    -   
-    -   
+    -   , , 
+-   **Gallery Endpoints:**
+    -   : Publicly fetch all gallery items.
+    -   : Fetch or create gallery items (Admin).
+    -   : Delete a gallery item (Admin).
 
 **Critical Info for New Agent**
--   Your immediate priority is to complete the user's last three requests as detailed in the Last working item and All Pending/In progress Issue list sections.
--   Start by finishing the UI implementation for material descriptions in .
--   Then, relocate the disclaimer on .
--   Finally, add the admin link to .
--   The user is very iterative. After completing a set of tasks, expect a new list of feedback and improvements.
+-   Your immediate priority is to resolve the  file analysis bug (Issue 1). Check the backend logs for the usage: trimesh [-h] [-i] [-e EXPORT] [file_name]
+
+positional arguments:
+  file_name
+
+options:
+  -h, --help            show this help message and exit
+  -i, --interact        Get an interactive terminal with trimesh and loaded
+                        geometry
+  -e EXPORT, --export EXPORT
+                        Export a loaded geometry to a new file. error and implement robust error handling in .
+-   Once the bug is fixed and verified, propose the next steps to the user. The logical P1 task to resume is **Email Notifications**.
+-   The user is highly engaged and provides frequent feedback. Be prepared to pivot to new requests after completing the current task.
 
 **documents and test reports created in this job**
--   
--   
+-    (updated)
 -   
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User (latest):** Requests 3 changes: 1) Add description field to admin material management. 2) Move disclaimer note's position. 3) Add admin link to footer. (IN PROGRESS)
-2.  **Agent:** Acknowledges the 3 requests.
-3.  **User:** Requests 2 fixes: 1) Margin should only apply to material cost. 2) Dynamically added colors should render correctly. (COMPLETED)
-4.  **Agent:** Acknowledges the 2 fixes.
-5.  **User:** Provides a list of 10 UI/UX improvements for the quote form and hero section. (COMPLETED)
-6.  **Agent:** Acknowledges the 10 improvements.
-7.  **User:** Provides a list of 4 UI improvements related to logo, colors, and hero section. (COMPLETED)
-8.  **Agent:** Acknowledges the 4 improvements.
-9.  **User:** Provides a list of 3 improvements for the quote form (color options, material order, descriptions). (COMPLETED)
-10. **Agent:** Acknowledges the 3 improvements.
+1.  **User (latest):** Reports an unable to analyze error with a specific  file. (IN PROGRESS)
+2.  **User:** Reports they can no longer upload STEP, STL, or 3MF files. Provides test files. (RESOLVED)
+3.  **User:** Requests 3 features: 1) Allow STEP/OBJ files, 2) Add a portfolio/gallery page, 3) Allow free 3D model rotation. (COMPLETED)
+4.  **User:** Asks to remove the Admin link from the top navigation bar. (COMPLETED)
+5.  **User:** Asks to replace infill with print strength in the order summary. (COMPLETED)
+6.  **User:** Reports two bugs: 1) Margin multiplier is capped at 5. 2) Downloading files from admin fails. (RESOLVED)
+7.  **User:** Reports that the admin order page is not mobile-friendly. (COMPLETED)
+8.  **Agent:** Finished a batch of work (P0 tasks) and updated the user.
+9.  **User:** Defers the email integration task, saying Well do this later. (DEFERRED)
+10. **Agent:** Asks for the Resend API key to proceed with email notifications.
 
 **Project Health Check:**
--   **Healthy:** The application is running, and both the public-facing quote system and the admin dashboard are functional. No broken parts.
+-   **Healthy:** The application is fully functional. There is one known bug with a specific file type that needs to be addressed.
 
 **3rd Party Integrations**
--   None implemented yet.
+-   **Resend:** Considered for email notifications but deferred by the user. No API key has been provided.
 
 **Testing status**
--   Testing agent used after significant changes: YES (for the admin dashboard)
+-   Testing agent used after significant changes: YES (used 4 times this session)
 -   Troubleshoot agent used after agent stuck in loop: NO
 -   Test files created: []
 -   Known regressions: None.
@@ -199,5 +207,4 @@ options:
     -   Password: 
 
 **What agent forgot to execute**
--   The agent was in the middle of executing the user's last request.
--   The original PRD items not yet implemented are: **Email Notifications** and static pages for **Terms of Service/Privacy Policy**.</analysis>
+-   Nothing was forgotten. The agent was actively debugging the user's latest bug report when the session ended.</analysis>
