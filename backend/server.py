@@ -4,25 +4,34 @@ import io
 import os
 import re
 import uuid
+import secrets
 from collections import defaultdict, deque
 from datetime import datetime, timedelta, timezone
-from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-import resend
+import bcrypt
+import jwt
 from dotenv import load_dotenv
 from fastapi import APIRouter, Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, EmailStr, Field
-from supabase import create_client
+from motor.motor_asyncio import AsyncIOMotorClient
 import trimesh
-
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / ".env")
+
+# Upload directory for 3D files
+UPLOAD_DIR = ROOT_DIR / "uploads"
+UPLOAD_DIR.mkdir(exist_ok=True)
+
+# JWT Configuration
+JWT_SECRET = os.environ.get("JWT_SECRET", secrets.token_hex(32))
+JWT_ALGORITHM = "HS256"
+JWT_EXPIRY_HOURS = 24
 
 ORDER_STATUSES = {
     "NEW",
@@ -81,15 +90,6 @@ class InMemoryRateLimiter:
 
 def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
-
-
-def env(name: str, optional: bool = False) -> Optional[str]:
-    value = os.environ.get(name)
-    if optional:
-        return value
-    if not value:
-        raise RuntimeError("service_not_configured")
-    return value
 
 
 def safe_filename(filename: str) -> str:
@@ -201,77 +201,118 @@ def estimate_pricing(volume_cm3: float, material: str, infill_percent: int, quan
     }
 
 
-def serialize_order(row: Dict[str, Any]) -> Dict[str, Any]:
+def serialize_order(doc: Dict[str, Any]) -> Dict[str, Any]:
     return {
-        "id": row.get("id"),
-        "orderShortCode": row.get("order_short_code"),
-        "createdAt": row.get("created_at"),
-        "status": row.get("status"),
-        "customerEmail": row.get("customer_email"),
-        "customerWhatsapp": row.get("customer_whatsapp"),
-        "quantity": row.get("quantity"),
-        "material": row.get("material"),
-        "infillPercent": row.get("infill_percent"),
-        "color": row.get("color"),
-        "notes": row.get("notes"),
-        "fileOriginalName": row.get("file_original_name"),
-        "fileStoragePath": row.get("file_storage_path"),
-        "computedDimensionsX": row.get("computed_dimensions_x"),
-        "computedDimensionsY": row.get("computed_dimensions_y"),
-        "computedDimensionsZ": row.get("computed_dimensions_z"),
-        "computedVolume": row.get("computed_volume"),
-        "estimatedWeightG": row.get("estimated_weight_g"),
-        "estimatedPriceQAR": row.get("estimated_price_qar"),
-        "quotedPriceQAR": row.get("quoted_price_qar"),
-        "internalNotes": row.get("internal_notes"),
-        "lastUpdatedAt": row.get("last_updated_at"),
+        "id": doc.get("id"),
+        "orderShortCode": doc.get("order_short_code"),
+        "createdAt": doc.get("created_at"),
+        "status": doc.get("status"),
+        "customerEmail": doc.get("customer_email"),
+        "customerWhatsapp": doc.get("customer_whatsapp"),
+        "quantity": doc.get("quantity"),
+        "material": doc.get("material"),
+        "infillPercent": doc.get("infill_percent"),
+        "color": doc.get("color"),
+        "notes": doc.get("notes"),
+        "fileOriginalName": doc.get("file_original_name"),
+        "fileStoragePath": doc.get("file_storage_path"),
+        "computedDimensionsX": doc.get("computed_dimensions_x"),
+        "computedDimensionsY": doc.get("computed_dimensions_y"),
+        "computedDimensionsZ": doc.get("computed_dimensions_z"),
+        "computedVolume": doc.get("computed_volume"),
+        "estimatedWeightG": doc.get("estimated_weight_g"),
+        "estimatedPriceQAR": doc.get("estimated_price_qar"),
+        "quotedPriceQAR": doc.get("quoted_price_qar"),
+        "internalNotes": doc.get("internal_notes"),
+        "lastUpdatedAt": doc.get("last_updated_at"),
     }
 
 
-@lru_cache(maxsize=1)
-def get_supabase_clients():
-    url = env("SUPABASE_URL")
-    anon = env("SUPABASE_ANON_KEY")
-    service = env("SUPABASE_SERVICE_ROLE_KEY")
-    return create_client(url, anon), create_client(url, service)
+def get_client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
 
 
-def require_supabase_clients():
+# JWT Helper Functions
+def create_access_token(data: dict) -> str:
+    to_encode = data.copy()
+    expire = datetime.now(timezone.utc) + timedelta(hours=JWT_EXPIRY_HOURS)
+    to_encode.update({"exp": expire})
+    return jwt.encode(to_encode, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+
+def verify_token(token: str) -> dict:
     try:
-        return get_supabase_clients()
-    except Exception as exc:
-        raise HTTPException(status_code=503, detail="Service temporarily unavailable.") from exc
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        return payload
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token has expired")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Invalid token")
 
 
-async def supabase_execute(fn, *args, **kwargs):
-    return await asyncio.to_thread(fn, *args, **kwargs)
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
 
-def get_admin_emails() -> List[str]:
-    raw = env("ADMIN_EMAILS", optional=True) or env("ADMIN_EMAIL", optional=True)
-    if not raw:
-        return []
-    return [item.strip().lower() for item in raw.split(",") if item.strip()]
+def verify_password(password: str, hashed: str) -> bool:
+    return bcrypt.checkpw(password.encode(), hashed.encode())
 
 
-async def ensure_inventory_seed(service_client) -> None:
-    records = [
-        {"item_type": "material", "item_name": item, "available": True, "updated_at": now_iso()}
-        for item in DEFAULT_MATERIALS
-    ] + [
-        {"item_type": "color", "item_name": item, "available": True, "updated_at": now_iso()}
-        for item in DEFAULT_COLORS
-    ]
-    await supabase_execute(
-        service_client.table("inventory").upsert(records, on_conflict="item_type,item_name").execute
-    )
-    await supabase_execute(service_client.table("inventory").select("item_type").limit(1).execute)
+# MongoDB Connection
+mongo_client: AsyncIOMotorClient = None
+db = None
 
 
-async def fetch_inventory(service_client) -> Dict[str, List[Dict[str, Any]]]:
-    await ensure_inventory_seed(service_client)
-    response = await supabase_execute(service_client.table("inventory").select("*").order("item_name").execute)
-    rows = response.data or []
+async def get_database():
+    global mongo_client, db
+    if mongo_client is None:
+        mongo_url = os.environ.get("MONGO_URL", "mongodb://localhost:27017")
+        db_name = os.environ.get("DB_NAME", "polyform")
+        mongo_client = AsyncIOMotorClient(mongo_url)
+        db = mongo_client[db_name]
+    return db
+
+
+async def ensure_default_admin():
+    """Create default admin user if none exists"""
+    database = await get_database()
+    admin_count = await database.admins.count_documents({})
+    if admin_count == 0:
+        default_email = os.environ.get("ADMIN_EMAIL", "admin@polyform.qa")
+        default_password = os.environ.get("ADMIN_PASSWORD", "admin123")
+        await database.admins.insert_one({
+            "email": default_email.lower(),
+            "password_hash": hash_password(default_password),
+            "created_at": now_iso(),
+        })
+        print(f"Created default admin user: {default_email}")
+
+
+async def ensure_inventory_seed():
+    """Seed default inventory if empty"""
+    database = await get_database()
+    inventory_count = await database.inventory.count_documents({})
+    if inventory_count == 0:
+        records = [
+            {"item_type": "material", "item_name": item, "available": True, "updated_at": now_iso()}
+            for item in DEFAULT_MATERIALS
+        ] + [
+            {"item_type": "color", "item_name": item, "available": True, "updated_at": now_iso()}
+            for item in DEFAULT_COLORS
+        ]
+        await database.inventory.insert_many(records)
+        print("Seeded default inventory")
+
+
+async def fetch_inventory() -> Dict[str, List[Dict[str, Any]]]:
+    database = await get_database()
+    await ensure_inventory_seed()
+    
+    cursor = database.inventory.find({}, {"_id": 0}).sort("item_name", 1)
+    rows = await cursor.to_list(length=100)
 
     materials = [
         {"name": row["item_name"], "available": row["available"]}
@@ -287,26 +328,7 @@ async def fetch_inventory(service_client) -> Dict[str, List[Dict[str, Any]]]:
     return {"materials": materials, "colors": colors}
 
 
-def build_whatsapp_link(order_short_code: str) -> Optional[str]:
-    polyform_whatsapp = env("POLYFORM_WHATSAPP", optional=True)
-    if not polyform_whatsapp:
-        return None
-    message = f"Hi POLYFORM, following up on order {order_short_code}."
-    encoded = message.replace(" ", "%20")
-    return f"https://wa.me/{polyform_whatsapp}?text={encoded}"
-
-
-async def send_email(params: Dict[str, Any]) -> None:
-    await asyncio.to_thread(resend.Emails.send, params)
-
-
-def get_client_ip(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.client.host if request.client else "unknown"
-
-
+# Pydantic Models
 class AdminLoginRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=6)
@@ -322,14 +344,17 @@ class InventoryToggleRequest(BaseModel):
     available: bool
 
 
+class AdminCreateRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=6)
+
+
+# Security
 security = HTTPBearer(auto_error=False)
 rate_limiter = InMemoryRateLimiter(
     max_requests=int(os.environ.get("QUOTE_RATE_LIMIT_PER_HOUR", "8")),
     window_seconds=3600,
 )
-
-app = FastAPI(title="POLYFORM API")
-api_router = APIRouter(prefix="/api")
 
 
 async def get_admin_user(
@@ -339,23 +364,30 @@ async def get_admin_user(
         raise HTTPException(status_code=401, detail="Missing bearer token")
 
     token = credentials.credentials
-    _, service_client = require_supabase_clients()
+    payload = verify_token(token)
+    
+    email = payload.get("email")
+    if not email:
+        raise HTTPException(status_code=401, detail="Invalid token payload")
+    
+    database = await get_database()
+    admin = await database.admins.find_one({"email": email.lower()}, {"_id": 0, "password_hash": 0})
+    if not admin:
+        raise HTTPException(status_code=401, detail="Admin user not found")
+    
+    return {"email": admin["email"]}
 
-    try:
-        auth_response = await supabase_execute(service_client.auth.get_user, token)
-    except Exception as exc:
-        raise HTTPException(status_code=401, detail=f"Invalid admin token: {exc}") from exc
 
-    user = getattr(auth_response, "user", None)
-    if not user:
-        raise HTTPException(status_code=401, detail="Invalid admin token")
+# FastAPI App
+app = FastAPI(title="POLYFORM API")
+api_router = APIRouter(prefix="/api")
 
-    email = (getattr(user, "email", "") or "").lower()
-    allowed = get_admin_emails()
-    if allowed and email not in allowed:
-        raise HTTPException(status_code=403, detail="Only configured admin emails can access this dashboard")
 
-    return {"id": getattr(user, "id", ""), "email": email, "token": token}
+@app.on_event("startup")
+async def startup_event():
+    await get_database()
+    await ensure_default_admin()
+    await ensure_inventory_seed()
 
 
 @api_router.get("/")
@@ -363,10 +395,14 @@ async def root():
     return {"message": "POLYFORM API is running"}
 
 
+@api_router.get("/health")
+async def health_check():
+    return JSONResponse({"status": "ok", "service": "polyform-api"})
+
+
 @api_router.get("/public/inventory")
 async def public_inventory():
-    _, service_client = require_supabase_clients()
-    inventory = await fetch_inventory(service_client)
+    inventory = await fetch_inventory()
     return inventory
 
 
@@ -445,9 +481,7 @@ async def submit_order(
         quantity=quantity,
     )
 
-    _, service_client = require_supabase_clients()
-    inventory = await fetch_inventory(service_client)
-
+    inventory = await fetch_inventory()
     material_map = {item["name"]: item["available"] for item in inventory["materials"]}
     color_map = {item["name"]: item["available"] for item in inventory["colors"]}
 
@@ -459,18 +493,15 @@ async def submit_order(
     order_id = str(uuid.uuid4())
     order_short_code = f"PF-{uuid.uuid4().hex[:7].upper()}"
     filename = safe_filename(file.filename or "model.stl")
-    storage_path = f"orders/{order_id}/{filename}"
-    bucket_name = env("SUPABASE_STORAGE_BUCKET")
-
-    try:
-        await supabase_execute(
-            service_client.storage.from_(bucket_name).upload,
-            storage_path,
-            file_bytes,
-            {"content-type": file.content_type or "application/octet-stream", "upsert": False},
-        )
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"File upload failed: {exc}") from exc
+    
+    # Save file to local storage
+    order_dir = UPLOAD_DIR / order_id
+    order_dir.mkdir(exist_ok=True)
+    file_path = order_dir / filename
+    with open(file_path, "wb") as f:
+        f.write(file_bytes)
+    
+    storage_path = f"{order_id}/{filename}"
 
     order_payload = {
         "id": order_id,
@@ -497,49 +528,13 @@ async def submit_order(
         "last_updated_at": now_iso(),
     }
 
-    try:
-        await supabase_execute(service_client.table("orders").insert(order_payload).execute)
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Order database write failed: {exc}") from exc
-
-    resend_key = env("RESEND_API_KEY", optional=True)
-    sender_email = env("SENDER_EMAIL", optional=True)
-    admin_notify_email = env("ADMIN_NOTIFICATION_EMAIL", optional=True) or (get_admin_emails()[0] if get_admin_emails() else None)
-
-    if resend_key and sender_email and admin_notify_email:
-        resend.api_key = resend_key
-        try:
-            await send_email(
-                {
-                    "from": sender_email,
-                    "to": [admin_notify_email],
-                    "subject": f"New POLYFORM Quote Request · {order_short_code}",
-                    "html": (
-                        f"<h2>New quote request</h2><p><strong>Order:</strong> {order_short_code}</p>"
-                        f"<p><strong>Email:</strong> {customerEmail}</p><p><strong>WhatsApp:</strong> {customerWhatsapp}</p>"
-                        f"<p><strong>Material:</strong> {material} · <strong>Infill:</strong> {infillPercent}% · <strong>Qty:</strong> {quantity}</p>"
-                    ),
-                }
-            )
-            await send_email(
-                {
-                    "from": sender_email,
-                    "to": [str(customerEmail)],
-                    "subject": f"POLYFORM received your request ({order_short_code})",
-                    "html": (
-                        f"<h2>Thanks for your quote request</h2><p>Your order ID is <strong>{order_short_code}</strong>.</p>"
-                        "<p>Our team will contact you shortly on WhatsApp or email with the next steps.</p>"
-                    ),
-                }
-            )
-        except Exception:
-            pass
+    database = await get_database()
+    await database.orders.insert_one(order_payload)
 
     return {
         "orderId": order_id,
         "orderShortCode": order_short_code,
         "status": "NEW",
-        "whatsappChatLink": build_whatsapp_link(order_short_code),
         "estimatedPriceQAR": pricing["estimatedPriceQAR"],
         "estimatedWeightG": pricing["estimatedWeightG"],
         "computedVolume": mesh_analysis["computedVolume"],
@@ -552,36 +547,27 @@ async def submit_order(
 
 @api_router.post("/admin/login")
 async def admin_login(payload: AdminLoginRequest):
-    anon_client, _ = require_supabase_clients()
-
-    try:
-        auth_response = await supabase_execute(
-            anon_client.auth.sign_in_with_password,
-            {"email": str(payload.email), "password": payload.password},
-        )
-    except Exception as exc:
-        raise HTTPException(status_code=401, detail=f"Admin login failed: {exc}") from exc
-
-    session = getattr(auth_response, "session", None)
-    user = getattr(auth_response, "user", None)
-    if not session or not user:
-        raise HTTPException(status_code=401, detail="Invalid admin credentials")
-
-    allowed = get_admin_emails()
-    user_email = (getattr(user, "email", "") or "").lower()
-    if allowed and user_email not in allowed:
-        raise HTTPException(status_code=403, detail="This user is not allowed as admin")
-
+    database = await get_database()
+    admin = await database.admins.find_one({"email": payload.email.lower()})
+    
+    if not admin:
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+    
+    if not verify_password(payload.password, admin["password_hash"]):
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+    
+    access_token = create_access_token({"email": admin["email"]})
+    
     return {
-        "accessToken": getattr(session, "access_token", None),
-        "refreshToken": getattr(session, "refresh_token", None),
-        "user": {"id": getattr(user, "id", None), "email": user_email},
+        "accessToken": access_token,
+        "refreshToken": None,
+        "user": {"id": str(admin.get("_id", "")), "email": admin["email"]},
     }
 
 
 @api_router.get("/admin/me")
 async def admin_me(admin_user: Dict[str, Any] = Depends(get_admin_user)):
-    return {"email": admin_user["email"], "id": admin_user["id"]}
+    return {"email": admin_user["email"]}
 
 
 @api_router.get("/admin/orders")
@@ -595,45 +581,45 @@ async def list_orders(
     limit: int = 20,
     admin_user: Dict[str, Any] = Depends(get_admin_user),
 ):
-    del admin_user
-    _, service_client = require_supabase_clients()
-
-    query = service_client.table("orders").select("*", count="exact")
+    database = await get_database()
+    
+    query = {}
     if status:
-        query = query.eq("status", status)
+        query["status"] = status
     if material:
-        query = query.eq("material", material)
+        query["material"] = material
     if fromDate:
-        query = query.gte("created_at", fromDate)
+        query["created_at"] = {"$gte": fromDate}
     if toDate:
-        query = query.lte("created_at", f"{toDate}T23:59:59+00:00")
+        if "created_at" in query:
+            query["created_at"]["$lte"] = f"{toDate}T23:59:59+00:00"
+        else:
+            query["created_at"] = {"$lte": f"{toDate}T23:59:59+00:00"}
     if search:
-        safe_search = search.replace(",", " ").strip()
-        query = query.or_(
-            f"customer_email.ilike.%{safe_search}%,customer_whatsapp.ilike.%{safe_search}%,order_short_code.ilike.%{safe_search}%"
-        )
+        query["$or"] = [
+            {"customer_email": {"$regex": search, "$options": "i"}},
+            {"customer_whatsapp": {"$regex": search, "$options": "i"}},
+            {"order_short_code": {"$regex": search, "$options": "i"}},
+        ]
 
+    total = await database.orders.count_documents(query)
     offset = max(page - 1, 0) * limit
-    query = query.order("created_at", desc=True).range(offset, offset + limit - 1)
-    response = await supabase_execute(query.execute)
+    
+    cursor = database.orders.find(query, {"_id": 0}).sort("created_at", -1).skip(offset).limit(limit)
+    rows = await cursor.to_list(length=limit)
 
-    rows = response.data or []
-    total = getattr(response, "count", None) or len(rows)
     return {"items": [serialize_order(row) for row in rows], "total": total, "page": page, "limit": limit}
 
 
 @api_router.get("/admin/orders/{order_id}")
 async def get_order_detail(order_id: str, admin_user: Dict[str, Any] = Depends(get_admin_user)):
-    del admin_user
-    _, service_client = require_supabase_clients()
-
-    response = await supabase_execute(
-        service_client.table("orders").select("*").eq("id", order_id).limit(1).execute
-    )
-    rows = response.data or []
-    if not rows:
+    database = await get_database()
+    order = await database.orders.find_one({"id": order_id}, {"_id": 0})
+    
+    if not order:
         raise HTTPException(status_code=404, detail="Order not found")
-    return serialize_order(rows[0])
+    
+    return serialize_order(order)
 
 
 @api_router.patch("/admin/orders/{order_id}")
@@ -642,10 +628,9 @@ async def update_order(
     payload: AdminOrderUpdateRequest,
     admin_user: Dict[str, Any] = Depends(get_admin_user),
 ):
-    del admin_user
-    _, service_client = require_supabase_clients()
-
-    updates: Dict[str, Any] = {"last_updated_at": now_iso()}
+    database = await get_database()
+    
+    updates = {"last_updated_at": now_iso()}
 
     if payload.status:
         normalized = payload.status.upper()
@@ -657,36 +642,45 @@ async def update_order(
     if payload.internalNotes is not None:
         updates["internal_notes"] = payload.internalNotes
 
-    response = await supabase_execute(
-        service_client.table("orders").update(updates).eq("id", order_id).select("*").execute
-    )
-    rows = response.data or []
-    if not rows:
+    result = await database.orders.update_one({"id": order_id}, {"$set": updates})
+    
+    if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Order not found")
-    return serialize_order(rows[0])
+    
+    order = await database.orders.find_one({"id": order_id}, {"_id": 0})
+    return serialize_order(order)
 
 
 @api_router.get("/admin/orders/{order_id}/download-url")
 async def get_order_download_url(order_id: str, admin_user: Dict[str, Any] = Depends(get_admin_user)):
-    del admin_user
-    _, service_client = require_supabase_clients()
-    bucket_name = env("SUPABASE_STORAGE_BUCKET")
-
-    response = await supabase_execute(
-        service_client.table("orders").select("file_storage_path").eq("id", order_id).limit(1).execute
-    )
-    rows = response.data or []
-    if not rows:
+    database = await get_database()
+    order = await database.orders.find_one({"id": order_id}, {"_id": 0, "file_storage_path": 1})
+    
+    if not order:
         raise HTTPException(status_code=404, detail="Order not found")
 
-    storage_path = rows[0]["file_storage_path"]
-    signed = await supabase_execute(service_client.storage.from_(bucket_name).create_signed_url, storage_path, 3600)
+    storage_path = order.get("file_storage_path")
+    file_path = UPLOAD_DIR / storage_path
+    
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
 
-    signed_url = signed.get("signedURL") if isinstance(signed, dict) else None
-    if not signed_url:
-        raise HTTPException(status_code=500, detail="Could not generate signed URL")
+    # Return a direct download URL
+    return {"signedUrl": f"/api/admin/files/{storage_path}", "expiresInSeconds": 3600}
 
-    return {"signedUrl": signed_url, "expiresInSeconds": 3600}
+
+@api_router.get("/admin/files/{order_id}/{filename}")
+async def download_file(order_id: str, filename: str, admin_user: Dict[str, Any] = Depends(get_admin_user)):
+    file_path = UPLOAD_DIR / order_id / filename
+    
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    
+    return FileResponse(
+        path=str(file_path),
+        filename=filename,
+        media_type="application/octet-stream"
+    )
 
 
 @api_router.get("/admin/orders-export.csv")
@@ -698,26 +692,29 @@ async def export_orders_csv(
     search: Optional[str] = None,
     admin_user: Dict[str, Any] = Depends(get_admin_user),
 ):
-    del admin_user
-    _, service_client = require_supabase_clients()
-
-    query = service_client.table("orders").select("*").order("created_at", desc=True)
+    database = await get_database()
+    
+    query = {}
     if status:
-        query = query.eq("status", status)
+        query["status"] = status
     if material:
-        query = query.eq("material", material)
+        query["material"] = material
     if fromDate:
-        query = query.gte("created_at", fromDate)
+        query["created_at"] = {"$gte": fromDate}
     if toDate:
-        query = query.lte("created_at", f"{toDate}T23:59:59+00:00")
+        if "created_at" in query:
+            query["created_at"]["$lte"] = f"{toDate}T23:59:59+00:00"
+        else:
+            query["created_at"] = {"$lte": f"{toDate}T23:59:59+00:00"}
     if search:
-        safe_search = search.replace(",", " ").strip()
-        query = query.or_(
-            f"customer_email.ilike.%{safe_search}%,customer_whatsapp.ilike.%{safe_search}%,order_short_code.ilike.%{safe_search}%"
-        )
+        query["$or"] = [
+            {"customer_email": {"$regex": search, "$options": "i"}},
+            {"customer_whatsapp": {"$regex": search, "$options": "i"}},
+            {"order_short_code": {"$regex": search, "$options": "i"}},
+        ]
 
-    response = await supabase_execute(query.limit(5000).execute)
-    rows = response.data or []
+    cursor = database.orders.find(query, {"_id": 0}).sort("created_at", -1).limit(5000)
+    rows = await cursor.to_list(length=5000)
 
     buffer = io.StringIO()
     writer = csv.writer(buffer)
@@ -768,26 +765,7 @@ async def export_orders_csv(
 
 @api_router.get("/admin/inventory")
 async def admin_inventory(admin_user: Dict[str, Any] = Depends(get_admin_user)):
-    del admin_user
-    _, service_client = require_supabase_clients()
-    return await fetch_inventory(service_client)
-
-
-async def update_inventory_item(item_type: str, item_name: str, available: bool):
-    _, service_client = require_supabase_clients()
-    await ensure_inventory_seed(service_client)
-    response = await supabase_execute(
-        service_client.table("inventory")
-        .update({"available": available, "updated_at": now_iso()})
-        .eq("item_type", item_type)
-        .eq("item_name", item_name)
-        .select("*")
-        .execute
-    )
-    rows = response.data or []
-    if not rows:
-        raise HTTPException(status_code=404, detail=f"{item_type} item not found")
-    return {"name": rows[0]["item_name"], "available": rows[0]["available"]}
+    return await fetch_inventory()
 
 
 @api_router.patch("/admin/inventory/materials/{material_name}")
@@ -796,8 +774,16 @@ async def update_material_toggle(
     payload: InventoryToggleRequest,
     admin_user: Dict[str, Any] = Depends(get_admin_user),
 ):
-    del admin_user
-    return await update_inventory_item("material", material_name, payload.available)
+    database = await get_database()
+    result = await database.inventory.update_one(
+        {"item_type": "material", "item_name": material_name},
+        {"$set": {"available": payload.available, "updated_at": now_iso()}}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Material not found")
+    
+    return {"name": material_name, "available": payload.available}
 
 
 @api_router.patch("/admin/inventory/colors/{color_name}")
@@ -806,13 +792,16 @@ async def update_color_toggle(
     payload: InventoryToggleRequest,
     admin_user: Dict[str, Any] = Depends(get_admin_user),
 ):
-    del admin_user
-    return await update_inventory_item("color", color_name, payload.available)
-
-
-@api_router.get("/health")
-async def health_check():
-    return JSONResponse({"status": "ok", "service": "polyform-api"})
+    database = await get_database()
+    result = await database.inventory.update_one(
+        {"item_type": "color", "item_name": color_name},
+        {"$set": {"available": payload.available, "updated_at": now_iso()}}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Color not found")
+    
+    return {"name": color_name, "available": payload.available}
 
 
 app.include_router(api_router)
