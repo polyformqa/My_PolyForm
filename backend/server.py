@@ -406,6 +406,8 @@ class MaterialCreateRequest(BaseModel):
     pricePerKg: float = Field(ge=0)
     setupFee: float = Field(ge=0)
     colors: List[str] = Field(default=[])
+    description: Optional[str] = Field(default="", max_length=500)
+    bestFor: Optional[str] = Field(default="", max_length=200)
 
 
 class MaterialUpdateRequest(BaseModel):
@@ -413,6 +415,8 @@ class MaterialUpdateRequest(BaseModel):
     pricePerKg: Optional[float] = Field(default=None, ge=0)
     setupFee: Optional[float] = Field(default=None, ge=0)
     available: Optional[bool] = None
+    description: Optional[str] = Field(default=None, max_length=500)
+    bestFor: Optional[str] = Field(default=None, max_length=200)
 
 
 class MaterialColorRequest(BaseModel):
