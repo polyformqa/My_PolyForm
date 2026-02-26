@@ -68,7 +68,7 @@ def env(name: str, optional: bool = False) -> Optional[str]:
     if optional:
         return value
     if not value:
-        raise HTTPException(status_code=500, detail=f"Missing required environment variable: {name}")
+        raise RuntimeError("service_not_configured")
     return value
 
 
@@ -109,6 +109,13 @@ def get_supabase_clients():
     anon = env("SUPABASE_ANON_KEY")
     service = env("SUPABASE_SERVICE_ROLE_KEY")
     return create_client(url, anon), create_client(url, service)
+
+
+def require_supabase_clients():
+    try:
+        return get_supabase_clients()
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Service temporarily unavailable.") from exc
 
 
 async def supabase_execute(fn, *args, **kwargs):
@@ -207,7 +214,7 @@ async def get_admin_user(
         raise HTTPException(status_code=401, detail="Missing bearer token")
 
     token = credentials.credentials
-    _, service_client = get_supabase_clients()
+    _, service_client = require_supabase_clients()
 
     try:
         auth_response = await supabase_execute(service_client.auth.get_user, token)
@@ -233,7 +240,7 @@ async def root():
 
 @api_router.get("/public/inventory")
 async def public_inventory():
-    _, service_client = get_supabase_clients()
+    _, service_client = require_supabase_clients()
     inventory = await fetch_inventory(service_client)
     return inventory
 
@@ -273,7 +280,7 @@ async def submit_order(
     if len(file_bytes) > max_bytes:
         raise HTTPException(status_code=400, detail=f"File exceeds {max_size_mb}MB limit")
 
-    _, service_client = get_supabase_clients()
+    _, service_client = require_supabase_clients()
     inventory = await fetch_inventory(service_client)
 
     material_map = {item["name"]: item["available"] for item in inventory["materials"]}
@@ -373,7 +380,7 @@ async def submit_order(
 
 @api_router.post("/admin/login")
 async def admin_login(payload: AdminLoginRequest):
-    anon_client, _ = get_supabase_clients()
+    anon_client, _ = require_supabase_clients()
 
     try:
         auth_response = await supabase_execute(
@@ -417,7 +424,7 @@ async def list_orders(
     admin_user: Dict[str, Any] = Depends(get_admin_user),
 ):
     del admin_user
-    _, service_client = get_supabase_clients()
+    _, service_client = require_supabase_clients()
 
     query = service_client.table("orders").select("*", count="exact")
     if status:
@@ -446,7 +453,7 @@ async def list_orders(
 @api_router.get("/admin/orders/{order_id}")
 async def get_order_detail(order_id: str, admin_user: Dict[str, Any] = Depends(get_admin_user)):
     del admin_user
-    _, service_client = get_supabase_clients()
+    _, service_client = require_supabase_clients()
 
     response = await supabase_execute(
         service_client.table("orders").select("*").eq("id", order_id).limit(1).execute
@@ -464,7 +471,7 @@ async def update_order(
     admin_user: Dict[str, Any] = Depends(get_admin_user),
 ):
     del admin_user
-    _, service_client = get_supabase_clients()
+    _, service_client = require_supabase_clients()
 
     updates: Dict[str, Any] = {"last_updated_at": now_iso()}
 
@@ -490,7 +497,7 @@ async def update_order(
 @api_router.get("/admin/orders/{order_id}/download-url")
 async def get_order_download_url(order_id: str, admin_user: Dict[str, Any] = Depends(get_admin_user)):
     del admin_user
-    _, service_client = get_supabase_clients()
+    _, service_client = require_supabase_clients()
     bucket_name = env("SUPABASE_STORAGE_BUCKET")
 
     response = await supabase_execute(
@@ -520,7 +527,7 @@ async def export_orders_csv(
     admin_user: Dict[str, Any] = Depends(get_admin_user),
 ):
     del admin_user
-    _, service_client = get_supabase_clients()
+    _, service_client = require_supabase_clients()
 
     query = service_client.table("orders").select("*").order("created_at", desc=True)
     if status:
@@ -584,12 +591,12 @@ async def export_orders_csv(
 @api_router.get("/admin/inventory")
 async def admin_inventory(admin_user: Dict[str, Any] = Depends(get_admin_user)):
     del admin_user
-    _, service_client = get_supabase_clients()
+    _, service_client = require_supabase_clients()
     return await fetch_inventory(service_client)
 
 
 async def update_inventory_item(item_type: str, item_name: str, available: bool):
-    _, service_client = get_supabase_clients()
+    _, service_client = require_supabase_clients()
     await ensure_inventory_seed(service_client)
     response = await supabase_execute(
         service_client.table("inventory")
