@@ -13,16 +13,17 @@ POLYFORM is a Qatar-based 3D printing service website that allows customers to u
 ## Core Features
 
 ### Public Website
-- [x] Homepage with hero section including "How It Works" visual flow
+- [x] Homepage with hero section including "How It Works" visual flow (Upload → Configure → Submit → Print → Deliver)
+- [x] Qatar flag emoji 🇶🇦 next to "Qatar"
 - [x] POLYFORM logo in header
-- [x] Multi-step quote form integrated into homepage
+- [x] Multi-step quote form with bold section titles
 - [x] 3D file upload (.STL, .3MF) with drag/drop
-- [x] 3D model viewer with real-time color preview (all colors: White, Black, Red, Blue, Orange, Pink, Green, Yellow, Gray, Clear)
-- [x] Live price estimation based on volume/material/infill
-- [x] Material selection with descriptions and ordering (basic to niche)
+- [x] 3D model viewer with real-time color preview (default: White)
+- [x] Live price estimation with disclaimer about beta estimates
+- [x] Material selection ordered: PLA → ASA → PC → TPU → PA12-CF
 - [x] Material-dependent color options
-- [x] Infill/strength selection
-- [x] Customer details form (email, WhatsApp, notes)
+- [x] Print Strength selection: Standard, Strong, Solid (no percentages)
+- [x] Contact form: WhatsApp mandatory with +974 default, Email optional
 - [x] Quote submission with order confirmation
 - [x] Terms of Service page
 - [x] Privacy Policy page
