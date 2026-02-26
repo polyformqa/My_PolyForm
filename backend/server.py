@@ -1121,6 +1121,98 @@ async def remove_color_from_material(
     return material
 
 
+# =====================
+# Gallery / Portfolio
+# =====================
+
+GALLERY_DIR = ROOT_DIR / "uploads" / "gallery"
+GALLERY_DIR.mkdir(parents=True, exist_ok=True)
+
+
+@api_router.get("/public/gallery")
+async def public_gallery():
+    """Get all gallery items for public display"""
+    database = await get_database()
+    cursor = database.gallery.find({}, {"_id": 0}).sort("created_at", -1)
+    items = await cursor.to_list(length=200)
+    return {"items": items}
+
+
+@api_router.get("/admin/gallery")
+async def admin_gallery(admin_user: Dict[str, Any] = Depends(get_admin_user)):
+    """Get all gallery items for admin management"""
+    database = await get_database()
+    cursor = database.gallery.find({}, {"_id": 0}).sort("created_at", -1)
+    items = await cursor.to_list(length=200)
+    return {"items": items}
+
+
+@api_router.post("/admin/gallery")
+async def create_gallery_item(
+    title: str = Form(...),
+    image: UploadFile = File(...),
+    admin_user: Dict[str, Any] = Depends(get_admin_user),
+):
+    """Upload a new gallery item"""
+    allowed_image_exts = {"jpg", "jpeg", "png", "webp"}
+    ext = image.filename.split(".")[-1].lower() if image.filename and "." in image.filename else ""
+    if ext not in allowed_image_exts:
+        raise HTTPException(status_code=400, detail="Only JPG, PNG, and WebP images are allowed")
+
+    image_bytes = await image.read()
+    if len(image_bytes) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Image exceeds 10MB limit")
+
+    item_id = str(uuid.uuid4())
+    filename = f"{item_id}.{ext}"
+    file_path = GALLERY_DIR / filename
+    with open(file_path, "wb") as f:
+        f.write(image_bytes)
+
+    database = await get_database()
+    item = {
+        "id": item_id,
+        "title": title.strip(),
+        "image_filename": filename,
+        "image_url": f"/api/gallery/images/{filename}",
+        "created_at": now_iso(),
+    }
+    await database.gallery.insert_one(item)
+    if "_id" in item:
+        del item["_id"]
+    return item
+
+
+@api_router.delete("/admin/gallery/{item_id}")
+async def delete_gallery_item(
+    item_id: str,
+    admin_user: Dict[str, Any] = Depends(get_admin_user),
+):
+    """Delete a gallery item"""
+    database = await get_database()
+    item = await database.gallery.find_one({"id": item_id}, {"_id": 0})
+    if not item:
+        raise HTTPException(status_code=404, detail="Gallery item not found")
+
+    # Delete image file
+    file_path = GALLERY_DIR / item.get("image_filename", "")
+    if file_path.exists():
+        file_path.unlink()
+
+    await database.gallery.delete_one({"id": item_id})
+    return {"message": "Gallery item deleted"}
+
+
+@api_router.get("/gallery/images/{filename}")
+async def serve_gallery_image(filename: str):
+    """Serve a gallery image (public)"""
+    safe_name = safe_filename(filename)
+    file_path = GALLERY_DIR / safe_name
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="Image not found")
+    return FileResponse(path=str(file_path), media_type="image/jpeg")
+
+
 app.include_router(api_router)
 app.add_middleware(
     CORSMiddleware,
