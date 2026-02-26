@@ -1,14 +1,21 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-export const OrderSummaryCard = ({ values, fileName }) => {
+const formatDims = (analysis) => {
+  if (!analysis?.computedDimensionsX) return "—";
+  return `${analysis.computedDimensionsX} × ${analysis.computedDimensionsY} × ${analysis.computedDimensionsZ} mm`;
+};
+
+export const OrderSummaryCard = ({ values, fileName, analysis, estimate }) => {
   const rows = [
     { label: "Material", value: values.material || "—" },
     { label: "Color", value: values.color || "—" },
     { label: "Infill", value: values.infillPercent ? `${values.infillPercent}%` : "—" },
     { label: "Quantity", value: values.quantity || "—" },
     { label: "File", value: fileName || "Upload file" },
-    { label: "Est. Weight", value: "— g" },
-    { label: "Dimensions", value: "—" },
+    { label: "Est. Weight", value: estimate?.estimatedWeightG ? `${estimate.estimatedWeightG} g` : "— g" },
+    { label: "Volume", value: analysis?.computedVolume ? `${analysis.computedVolume} cm³` : "—" },
+    { label: "Dimensions", value: formatDims(analysis) },
+    { label: "Estimated Price", value: estimate?.estimatedPriceQAR ? `${estimate.estimatedPriceQAR} QAR` : "—" },
   ];
 
   return (
@@ -30,7 +37,7 @@ export const OrderSummaryCard = ({ values, fileName }) => {
           </div>
         ))}
         <p className="pt-4 text-xs font-semibold uppercase tracking-[0.2em] text-orange-400" data-testid="quote-summary-footer-note">
-          Estimated price only after file analysis
+          Live estimate based on model volume and selected material
         </p>
       </CardContent>
     </Card>
