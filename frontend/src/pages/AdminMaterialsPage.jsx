@@ -222,6 +222,33 @@ const MaterialCard = ({ material, onUpdate, onDelete, onAddColor, onToggleColor,
                   />
                 </div>
               </div>
+              
+              {/* Description Fields */}
+              <div className="mt-4 space-y-3">
+                <div className="space-y-1">
+                  <label className="text-xs text-slate-400">Description (shown in quote form)</label>
+                  <Input
+                    type="text"
+                    value={description}
+                    onChange={(e) => { setDescription(e.target.value); setEditing(true); }}
+                    placeholder="e.g., Best for prototypes and concept models..."
+                    className="h-9 border-slate-600 bg-slate-900 text-sm text-slate-100"
+                    data-testid={`material-description-${material.name.toLowerCase()}`}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs text-slate-400">Best For (shown in quote form)</label>
+                  <Input
+                    type="text"
+                    value={bestFor}
+                    onChange={(e) => { setBestFor(e.target.value); setEditing(true); }}
+                    placeholder="e.g., Visual prototypes, display parts, fit checks"
+                    className="h-9 border-slate-600 bg-slate-900 text-sm text-slate-100"
+                    data-testid={`material-bestfor-${material.name.toLowerCase()}`}
+                  />
+                </div>
+              </div>
+              
               {editing && (
                 <Button
                   onClick={handleSave}
