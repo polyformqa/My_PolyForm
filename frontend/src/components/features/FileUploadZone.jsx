@@ -25,7 +25,7 @@ export const FileUploadZone = ({ file, onFileSelect, error }) => {
       <button
         type="button"
         className={cn(
-          "flex w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-12 text-center transition-all",
+          "flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 py-7 text-center transition-all",
           dragActive ? "border-orange-500 bg-orange-50" : "border-slate-300 bg-white hover:border-slate-400",
           error && "border-red-400 bg-red-50",
         )}
