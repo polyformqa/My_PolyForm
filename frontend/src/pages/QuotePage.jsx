@@ -222,14 +222,12 @@ export const QuotePage = ({ embedded = false }) => {
   // Reset color when material changes if current color is not available
   useEffect(() => {
     const colorNames = availableColors.map((c) => c.name);
-    if (values.color && !colorNames.includes(values.color)) {
-      // Current color not available, try White first, then first available
-      const preferredColor = colorNames.includes("White") ? "White" : availableColors[0]?.name || "";
-      setValue("color", preferredColor);
-    } else if (!values.color && availableColors.length > 0) {
-      // No color selected, prefer White
-      const preferredColor = colorNames.includes("White") ? "White" : availableColors[0]?.name || "";
-      setValue("color", preferredColor);
+    // Force white if available and current selection is default/empty/invalid
+    if (!values.color || values.color === "Other/Not sure" || !colorNames.includes(values.color)) {
+      const preferredColor = colorNames.includes("White") ? "White" : availableColors[0]?.name || "Other/Not sure";
+      if (preferredColor !== values.color) {
+        setValue("color", preferredColor);
+      }
     }
   }, [availableColors, values.color, setValue]);
 
