@@ -33,33 +33,13 @@ const steps = ["Upload", "Quantity", "Material", "Strength", "Color", "Details",
 const maxUploadBytes = 100 * 1024 * 1024;
 const INFILL_BASE_SOLID_RATIO = 0.22;
 
-// Material descriptions to help customers choose
-const materialDescriptions = {
-  PLA: {
-    short: "Best for prototypes",
-    description: "Easy to print, smooth finish. Great for visual models and concept testing.",
-    bestFor: "Display models, prototypes, fit checks",
-  },
-  ASA: {
-    short: "UV & weather resistant",
-    description: "Similar to ABS but with better UV resistance. Good for outdoor use.",
-    bestFor: "Outdoor parts, enclosures, automotive",
-  },
-  TPU: {
-    short: "Flexible & rubber-like",
-    description: "Elastic material with excellent impact resistance and grip.",
-    bestFor: "Gaskets, seals, grips, bumpers",
-  },
-  PC: {
-    short: "High strength & heat resistant",
-    description: "Engineering-grade plastic with excellent toughness and temperature resistance.",
-    bestFor: "Functional parts, tooling, fixtures",
-  },
-  "PA12-CF": {
-    short: "Carbon fiber reinforced",
-    description: "Lightweight yet extremely rigid. Premium option for demanding applications.",
-    bestFor: "Brackets, robotics, load-bearing parts",
-  },
+// Fallback material descriptions (used if backend doesn't provide them)
+const fallbackDescriptions = {
+  PLA: { description: "Easy to print, smooth finish. Great for visual models and concept testing.", bestFor: "Display models, prototypes, fit checks" },
+  ASA: { description: "Similar to ABS but with better UV resistance. Good for outdoor use.", bestFor: "Outdoor parts, enclosures, automotive" },
+  TPU: { description: "Elastic material with excellent impact resistance and grip.", bestFor: "Gaskets, seals, grips, bumpers" },
+  PC: { description: "Engineering-grade plastic with excellent toughness and temperature resistance.", bestFor: "Functional parts, tooling, fixtures" },
+  "PA12-CF": { description: "Lightweight yet extremely rigid. Premium option for demanding applications.", bestFor: "Brackets, robotics, load-bearing parts" },
 };
 
 // Order materials from most basic to most specialized
