@@ -925,8 +925,8 @@ async def create_material(
     
     await database.materials.insert_one(material)
     
-    # Return without _id
-    del material["_id"] if "_id" in material else None
+    if "_id" in material:
+        del material["_id"]
     return material
 
 
