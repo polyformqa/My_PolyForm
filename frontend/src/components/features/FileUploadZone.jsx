@@ -42,14 +42,14 @@ export const FileUploadZone = ({ file, onFileSelect, error }) => {
             Upload 3D File
           </p>
           <p className="mt-1 text-sm text-slate-500" data-testid="quote-upload-subtitle">
-            .STL or .3MF · click or drag & drop
+            .STL, .3MF, .OBJ, .STEP · click or drag & drop
           </p>
         </div>
       </button>
       <input
         ref={inputRef}
         type="file"
-        accept=".stl,.3mf"
+        accept=".stl,.3mf,.obj,.step,.stp"
         className="hidden"
         onChange={(event) => handleFile(event.target.files?.[0])}
         data-testid="quote-file-input"
