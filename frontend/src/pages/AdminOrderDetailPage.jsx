@@ -142,6 +142,7 @@ export const AdminOrderDetailPage = () => {
               ["Dimensions", order.computedDimensionsX ? `${order.computedDimensionsX} × ${order.computedDimensionsY} × ${order.computedDimensionsZ}` : "—"],
               ["Computed Volume", order.computedVolume || "—"],
               ["Estimated Weight", order.estimatedWeightG ? `${order.estimatedWeightG} g` : "—"],
+              ["Estimated Price", order.estimatedPriceQAR ? `${order.estimatedPriceQAR.toFixed(2)} QAR` : "—"],
               ["Customer Notes", order.notes || "—"],
             ].map(([label, value]) => (
               <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-2 sm:gap-6 sm:pb-3" key={label} data-testid={`admin-order-overview-${String(label).toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
