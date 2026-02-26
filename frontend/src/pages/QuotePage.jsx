@@ -341,7 +341,7 @@ export const QuotePage = ({ embedded = false }) => {
     if (currentStep === 2) {
       return (
         <div className="space-y-3">
-          <label className="text-sm font-semibold text-slate-700" htmlFor="quantity" data-testid="quote-quantity-label">
+          <label className="text-base font-bold text-slate-800" htmlFor="quantity" data-testid="quote-quantity-label">
             Quantity
           </label>
           <Input
