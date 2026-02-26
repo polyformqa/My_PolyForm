@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Settings } from "lucide-react";
+import { ImagePlus, Settings } from "lucide-react";
 import { AdminOrderFilters } from "@/components/features/AdminOrderFilters";
 import { AdminOrdersTable } from "@/components/features/AdminOrdersTable";
 import { Button } from "@/components/ui/button";
