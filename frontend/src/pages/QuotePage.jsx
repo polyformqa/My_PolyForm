@@ -671,9 +671,14 @@ export const QuotePage = ({ embedded = false }) => {
             {file ? <ModelViewer3D file={file} selectedColor={values.color} /> : null}
 
             {analyzing ? (
-              <p className="text-sm font-medium text-slate-600" data-testid="quote-model-analyzing-state">
-                Analyzing model geometry...
-              </p>
+              <div className="space-y-2" data-testid="quote-model-analyzing-state">
+                <p className="text-sm font-medium text-slate-600">
+                  {uploadProgress > 0 && uploadProgress < 100 ? `Uploading file... ${uploadProgress}%` : "Analyzing model geometry..."}
+                </p>
+                {uploadProgress > 0 && uploadProgress < 100 ? (
+                  <Progress value={uploadProgress} className="h-2" />
+                ) : null}
+              </div>
             ) : null}
 
             {analysis?.computedVolume ? (
