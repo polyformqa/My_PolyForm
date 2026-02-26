@@ -72,7 +72,7 @@ const materialDetails = [
 
 const processSteps = [
   { num: "1", icon: Upload, label: "Upload & Configure", description: "Drop your 3D file and pick material, color & strength" },
-  { num: "2", icon: Send, label: "Get Instant Quote", description: "Receive a price estimate for review" },
+  { num: "2", icon: Send, label: "Get a Quote", description: "Receive a price estimate for review" },
   { num: "3", icon: Package, label: "We Print & Deliver", description: "Precision-printed and shipped to you" },
 ];
 
