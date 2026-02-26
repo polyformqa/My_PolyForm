@@ -187,10 +187,10 @@ export const HomePage = () => {
                   {index < processSteps.length - 1 && (
                     <>
                       <div className="flex justify-center py-1 sm:hidden">
-                        <ArrowRight className="h-5 w-5 rotate-90 text-[#F5A623]/50" />
+                        <ArrowRight className="h-8 w-8 rotate-90 text-[#F5A623]" strokeWidth={3} />
                       </div>
                       <div className="hidden sm:flex sm:justify-center">
-                        <ArrowRight className="h-6 w-6 text-[#F5A623]/50" />
+                        <ArrowRight className="h-9 w-9 text-[#F5A623]" strokeWidth={3} />
                       </div>
                     </>
                   )}
