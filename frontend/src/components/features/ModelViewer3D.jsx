@@ -3,8 +3,17 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 const getExt = (fileName = "") => fileName.split(".").pop()?.toLowerCase();
+const colorMap = {
+  White: "#f8fafc",
+  Black: "#020617",
+  Red: "#ef4444",
+  Blue: "#3b82f6",
+  Orange: "#f97316",
+  Pink: "#ec4899",
+  "Other/Not sure": "#0f172a",
+};
 
-export const ModelViewer3D = ({ file }) => {
+export const ModelViewer3D = ({ file, selectedColor = "Other/Not sure" }) => {
   const mountRef = useRef(null);
   const [error, setError] = useState("");
 
@@ -78,7 +87,7 @@ export const ModelViewer3D = ({ file }) => {
           geometry.computeVertexNormals();
           const mesh = new THREE.Mesh(
             geometry,
-            new THREE.MeshStandardMaterial({ color: "#0f172a", metalness: 0.25, roughness: 0.5 }),
+            new THREE.MeshStandardMaterial({ color: colorMap[selectedColor] || "#0f172a", metalness: 0.25, roughness: 0.5 }),
           );
           addObject(mesh);
           return;
@@ -91,7 +100,11 @@ export const ModelViewer3D = ({ file }) => {
 
           object.traverse((child) => {
             if (child.isMesh) {
-              child.material = new THREE.MeshStandardMaterial({ color: "#0f172a", metalness: 0.2, roughness: 0.6 });
+              child.material = new THREE.MeshStandardMaterial({
+                color: colorMap[selectedColor] || "#0f172a",
+                metalness: 0.2,
+                roughness: 0.6,
+              });
             }
           });
 
@@ -127,7 +140,7 @@ export const ModelViewer3D = ({ file }) => {
         mount.removeChild(renderer.domElement);
       }
     };
-  }, [file]);
+  }, [file, selectedColor]);
 
   return (
     <div className="space-y-2" data-testid="quote-model-viewer-wrapper">
