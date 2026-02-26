@@ -364,7 +364,10 @@ export const QuotePage = ({ embedded = false }) => {
     if (currentStep === 3) {
       return (
         <div className="space-y-4">
-          <p className="text-sm text-slate-600">Select the material that best fits your needs:</p>
+          <div>
+            <h3 className="text-base font-bold text-slate-800">Select Material</h3>
+            <p className="text-sm text-slate-500">Choose the material that best fits your needs</p>
+          </div>
           <div className="grid grid-cols-1 gap-3" data-testid="quote-material-grid">
             {sortedMaterials.map((item) => {
               const selected = values.material === item.name;
