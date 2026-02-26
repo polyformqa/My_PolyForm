@@ -57,7 +57,7 @@ const getColorFromName = (colorName) => {
 
 // Max file size for 3D preview (bytes) — desktop vs mobile
 const isMobile = () => /Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 768;
-const PREVIEW_LIMIT_MOBILE = 8 * 1024 * 1024;   // 8 MB
+const PREVIEW_LIMIT_MOBILE = 15 * 1024 * 1024;   // 15 MB
 const PREVIEW_LIMIT_DESKTOP = 30 * 1024 * 1024;  // 30 MB
 
 export const ModelViewer3D = ({ file, selectedColor = "Other/Not sure" }) => {
