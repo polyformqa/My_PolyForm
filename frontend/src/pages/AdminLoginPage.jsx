@@ -11,9 +11,11 @@ export const AdminLoginPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [formError, setFormError] = useState("");
 
   const login = async (event) => {
     event.preventDefault();
+    setFormError("");
     try {
       setLoading(true);
       const data = await api.adminLogin({ email, password });
@@ -23,7 +25,9 @@ export const AdminLoginPage = () => {
       toast.success("Welcome back");
       navigate("/admin");
     } catch (error) {
-      toast.error(error?.response?.data?.detail || "Login failed");
+      const message = error?.response?.data?.detail || "Login failed";
+      setFormError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -84,6 +88,12 @@ export const AdminLoginPage = () => {
             >
               {loading ? "Signing in..." : "Sign in"}
             </Button>
+
+            {formError ? (
+              <p className="text-sm font-medium text-red-400" data-testid="admin-login-form-error">
+                {formError}
+              </p>
+            ) : null}
           </form>
         </CardContent>
       </Card>
