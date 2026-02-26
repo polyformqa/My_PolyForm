@@ -1,0 +1,146 @@
+import { useEffect, useRef, useState } from "react";
+import * as THREE from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+
+const getExt = (fileName = "") => fileName.split(".").pop()?.toLowerCase();
+
+export const ModelViewer3D = ({ file }) => {
+  const mountRef = useRef(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!file || !mountRef.current) return undefined;
+
+    let frameId;
+    let renderer;
+    const mount = mountRef.current;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#f8fafc");
+
+    const width = mount.clientWidth;
+    const height = mount.clientHeight;
+    const camera = new THREE.PerspectiveCamera(50, width / Math.max(height, 1), 0.1, 5000);
+    camera.position.set(180, 140, 220);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(width, height);
+    mount.innerHTML = "";
+    mount.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+
+    const hemi = new THREE.HemisphereLight(0xffffff, 0xb6c2d1, 1.3);
+    const directional = new THREE.DirectionalLight(0xffffff, 1.0);
+    directional.position.set(200, 180, 80);
+    scene.add(hemi, directional);
+
+    const grid = new THREE.GridHelper(280, 14, 0xdbe4f0, 0xe5eaf1);
+    grid.position.y = -35;
+    scene.add(grid);
+
+    const animate = () => {
+      controls.update();
+      renderer.render(scene, camera);
+      frameId = requestAnimationFrame(animate);
+    };
+
+    const addObject = (object) => {
+      const box = new THREE.Box3().setFromObject(object);
+      const center = box.getCenter(new THREE.Vector3());
+      object.position.sub(center);
+
+      const size = box.getSize(new THREE.Vector3()).length();
+      const fit = Math.max(size, 20);
+      camera.near = fit / 200;
+      camera.far = fit * 20;
+      camera.position.set(fit * 1.2, fit * 0.9, fit * 1.4);
+      camera.lookAt(0, 0, 0);
+      camera.updateProjectionMatrix();
+
+      scene.add(object);
+      animate();
+    };
+
+    const buildPreview = async () => {
+      try {
+        setError("");
+        const extension = getExt(file.name);
+        const buffer = await file.arrayBuffer();
+
+        if (extension === "stl") {
+          const { STLLoader } = await import("three/examples/jsm/loaders/STLLoader.js");
+          const loader = new STLLoader();
+          const geometry = loader.parse(buffer);
+          geometry.computeVertexNormals();
+          const mesh = new THREE.Mesh(
+            geometry,
+            new THREE.MeshStandardMaterial({ color: "#0f172a", metalness: 0.25, roughness: 0.5 }),
+          );
+          addObject(mesh);
+          return;
+        }
+
+        if (extension === "3mf") {
+          const { ThreeMFLoader } = await import("three/examples/jsm/loaders/3MFLoader.js");
+          const loader = new ThreeMFLoader();
+          const object = loader.parse(buffer);
+
+          object.traverse((child) => {
+            if (child.isMesh) {
+              child.material = new THREE.MeshStandardMaterial({ color: "#0f172a", metalness: 0.2, roughness: 0.6 });
+            }
+          });
+
+          addObject(object);
+          return;
+        }
+
+        setError("Preview is available only for STL and 3MF files.");
+      } catch {
+        setError("Could not render this model preview. Please verify the file is a valid STL/3MF.");
+      }
+    };
+
+    buildPreview();
+
+    const onResize = () => {
+      if (!mount || !renderer) return;
+      const nextWidth = mount.clientWidth;
+      const nextHeight = mount.clientHeight;
+      camera.aspect = nextWidth / Math.max(nextHeight, 1);
+      camera.updateProjectionMatrix();
+      renderer.setSize(nextWidth, nextHeight);
+    };
+
+    window.addEventListener("resize", onResize);
+
+    return () => {
+      window.removeEventListener("resize", onResize);
+      if (frameId) cancelAnimationFrame(frameId);
+      controls.dispose();
+      renderer?.dispose();
+      if (mount.contains(renderer.domElement)) {
+        mount.removeChild(renderer.domElement);
+      }
+    };
+  }, [file]);
+
+  return (
+    <div className="space-y-2" data-testid="quote-model-viewer-wrapper">
+      <div className="h-[320px] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50" ref={mountRef} data-testid="quote-model-viewer-canvas" />
+      {error ? (
+        <p className="text-sm font-medium text-red-600" data-testid="quote-model-viewer-error">
+          {error}
+        </p>
+      ) : (
+        <p className="text-xs text-slate-500" data-testid="quote-model-viewer-help">
+          Drag to rotate • Scroll to zoom
+        </p>
+      )}
+    </div>
+  );
+};
