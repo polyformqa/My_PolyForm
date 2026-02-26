@@ -239,6 +239,17 @@ export const QuotePage = ({ embedded = false }) => {
             setup: mat.setup_fee || 15,
           };
         }
+
+        // Fetch global pricing settings
+        try {
+          const settings = await api.getPublicSettings();
+          for (const key of Object.keys(config)) {
+            config[key].handlingFee = settings.handlingFee ?? 15;
+            config[key].shippingFee = settings.shippingFee ?? 0;
+            config[key].marginMultiplier = settings.marginMultiplier ?? 1.5;
+          }
+        } catch {}
+
         if (Object.keys(config).length > 0) {
           setMaterialConfig(config);
         }
