@@ -451,11 +451,11 @@ export const QuotePage = ({ embedded = false }) => {
 
     if (currentStep === 5) {
       return (
-        <div className="space-y-3">
-          <div className="flex items-center gap-2">
-            <Info className="h-4 w-4 text-slate-400" />
+        <div className="space-y-4">
+          <div>
+            <h3 className="text-base font-bold text-slate-800">Select Color</h3>
             <p className="text-sm text-slate-500">
-              Colors available for <strong>{values.material}</strong>:
+              Colors available for <strong>{values.material}</strong>
             </p>
           </div>
           <div className="flex flex-wrap gap-3" data-testid="quote-color-grid">
