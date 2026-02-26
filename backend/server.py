@@ -216,14 +216,13 @@ async def estimate_pricing(volume_cm3: float, material_name: str, infill_percent
 
     material_cost = (estimated_weight_total_g / 1000.0) * price_per_kg
     material_cost_with_margin = material_cost * margin_multiplier
-    estimated_total = handling_fee + shipping_fee + setup_fee + material_cost_with_margin
+    estimated_total = (handling_fee + setup_fee) * safe_quantity + material_cost_with_margin
 
     return {
         "estimatedWeightG": round(estimated_weight_total_g, 3),
         "estimatedPriceQAR": round(estimated_total, 2),
-        "handlingFeeQAR": round(handling_fee, 2),
-        "shippingFeeQAR": round(shipping_fee, 2),
-        "setupFeeQAR": round(setup_fee, 2),
+        "handlingFeeQAR": round(handling_fee * safe_quantity, 2),
+        "setupFeeQAR": round(setup_fee * safe_quantity, 2),
         "materialCostQAR": round(material_cost, 2),
         "materialCostWithMarginQAR": round(material_cost_with_margin, 2),
         "marginMultiplier": margin_multiplier,
