@@ -198,6 +198,7 @@ async def estimate_pricing(volume_cm3: float, material_name: str, infill_percent
     price_per_kg = material.get("price_per_kg", 120.0)
     setup_fee = material.get("setup_fee", 15.0)
     handling_fee = settings.get("handling_fee", 15.0)
+    shipping_fee = settings.get("shipping_fee", 0.0)
     margin_multiplier = settings.get("margin_multiplier", 1.5)
     infill_base_solid_ratio = settings.get("infill_base_solid_ratio", 0.22)
     
@@ -210,12 +211,13 @@ async def estimate_pricing(volume_cm3: float, material_name: str, infill_percent
 
     material_cost = (estimated_weight_total_g / 1000.0) * price_per_kg
     material_cost_with_margin = material_cost * margin_multiplier
-    estimated_total = handling_fee + setup_fee + material_cost_with_margin
+    estimated_total = handling_fee + shipping_fee + setup_fee + material_cost_with_margin
 
     return {
         "estimatedWeightG": round(estimated_weight_total_g, 3),
         "estimatedPriceQAR": round(estimated_total, 2),
         "handlingFeeQAR": round(handling_fee, 2),
+        "shippingFeeQAR": round(shipping_fee, 2),
         "setupFeeQAR": round(setup_fee, 2),
         "materialCostQAR": round(material_cost, 2),
         "materialCostWithMarginQAR": round(material_cost_with_margin, 2),
