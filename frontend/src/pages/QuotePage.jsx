@@ -281,7 +281,7 @@ export const QuotePage = ({ embedded = false }) => {
     if (currentStep === 3) return trigger("material");
     if (currentStep === 4) return trigger("infillPercent");
     if (currentStep === 5) return trigger("color");
-    if (currentStep === 6) return trigger(["customerEmail", "customerWhatsapp"]);
+    if (currentStep === 6) return trigger("customerWhatsapp");
     return true;
   };
 
