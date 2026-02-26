@@ -71,7 +71,7 @@ const SettingsCard = ({ settings, onSave }) => {
           </div>
         </div>
         <p className="text-xs text-slate-500">
-          Formula: Handling Fee + Shipping Fee + Setup Fee + (Material Cost × Margin Multiplier)
+          Formula: (Handling Fee + Setup Fee) × Quantity + (Material Cost × Margin Multiplier)
         </p>
         <Button
           onClick={handleSave}
