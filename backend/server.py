@@ -33,7 +33,7 @@ JWT_SECRET = os.environ.get("JWT_SECRET", secrets.token_hex(32))
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRY_HOURS = 24
 
-ORDER_STATUSES = {
+ORDER_STATUSES = [
     "NEW",
     "REVIEWING",
     "QUOTED",
@@ -42,29 +42,34 @@ ORDER_STATUSES = {
     "READY",
     "DELIVERED",
     "CANCELED",
+]
+
+# Default materials with pricing
+DEFAULT_MATERIALS = [
+    {"name": "PLA", "density": 1.24, "price_per_kg": 80.0, "setup_fee": 15.0, "available": True},
+    {"name": "ASA", "density": 1.07, "price_per_kg": 100.0, "setup_fee": 15.0, "available": True},
+    {"name": "PC", "density": 1.20, "price_per_kg": 120.0, "setup_fee": 40.0, "available": True},
+    {"name": "PA12-CF", "density": 1.10, "price_per_kg": 120.0, "setup_fee": 40.0, "available": True},
+    {"name": "TPU", "density": 1.21, "price_per_kg": 120.0, "setup_fee": 40.0, "available": True},
+]
+
+# Default colors per material
+DEFAULT_MATERIAL_COLORS = {
+    "PLA": ["White", "Black", "Red", "Blue", "Orange", "Pink", "Green", "Yellow"],
+    "ASA": ["White", "Black", "Gray"],
+    "PC": ["Clear", "White", "Black"],
+    "PA12-CF": ["Black"],
+    "TPU": ["White", "Black", "Clear"],
 }
-DEFAULT_MATERIALS = ["PLA", "ASA", "PC", "PA12-CF", "TPU"]
-DEFAULT_COLORS = ["White", "Black", "Red", "Blue", "Orange", "Pink", "Other/Not sure"]
+
+# Default global settings
+DEFAULT_SETTINGS = {
+    "handling_fee": 15.0,
+    "margin_multiplier": 1.5,
+    "infill_base_solid_ratio": 0.22,
+}
+
 ALLOWED_FILE_EXTENSIONS = {"stl", "3mf"}
-DENSITY_G_CM3 = {
-    "PLA": 1.24,
-    "ASA": 1.07,
-    "PC": 1.20,
-    "PA12-CF": 1.10,
-    "TPU": 1.21,
-}
-MATERIAL_RATE_QAR_PER_KG = {
-    "PLA": 80.0,
-    "ASA": 100.0,
-    "PC": 120.0,
-    "PA12-CF": 120.0,
-    "TPU": 120.0,
-}
-HANDLING_FEE_QAR = 15.0
-SETUP_FEE_QAR_STANDARD = 15.0
-SETUP_FEE_QAR_ADVANCED = 40.0
-MARGIN_MULTIPLIER = 1.5
-INFILL_BASE_SOLID_RATIO = 0.22
 
 
 class InMemoryRateLimiter:
@@ -175,29 +180,44 @@ def analyze_mesh(file_bytes: bytes, extension: str) -> Dict[str, float]:
     }
 
 
-def estimate_pricing(volume_cm3: float, material: str, infill_percent: int, quantity: int) -> Dict[str, float]:
-    density = DENSITY_G_CM3.get(material, 1.2)
+async def estimate_pricing(volume_cm3: float, material_name: str, infill_percent: int, quantity: int) -> Dict[str, float]:
+    database = await get_database()
+    
+    # Get material info
+    material = await database.materials.find_one({"name": material_name}, {"_id": 0})
+    if not material:
+        raise HTTPException(status_code=400, detail=f"Material {material_name} not found")
+    
+    # Get global settings
+    settings = await database.settings.find_one({"key": "global"}, {"_id": 0})
+    if not settings:
+        settings = DEFAULT_SETTINGS
+    
+    density = material.get("density", 1.2)
+    price_per_kg = material.get("price_per_kg", 120.0)
+    setup_fee = material.get("setup_fee", 15.0)
+    handling_fee = settings.get("handling_fee", 15.0)
+    margin_multiplier = settings.get("margin_multiplier", 1.5)
+    infill_base_solid_ratio = settings.get("infill_base_solid_ratio", 0.22)
+    
     infill_factor = max(0.0, min(float(infill_percent), 100.0)) / 100.0
-    effective_solid_ratio = min(1.0, INFILL_BASE_SOLID_RATIO + ((1.0 - INFILL_BASE_SOLID_RATIO) * infill_factor))
+    effective_solid_ratio = min(1.0, infill_base_solid_ratio + ((1.0 - infill_base_solid_ratio) * infill_factor))
     safe_quantity = max(1, int(quantity))
 
     estimated_weight_per_part_g = volume_cm3 * density * effective_solid_ratio
     estimated_weight_total_g = estimated_weight_per_part_g * safe_quantity
 
-    material_rate = MATERIAL_RATE_QAR_PER_KG.get(material, 120.0)
-    setup_fee = SETUP_FEE_QAR_STANDARD if material in {"PLA", "ASA"} else SETUP_FEE_QAR_ADVANCED
-
-    material_cost = (estimated_weight_total_g / 1000.0) * material_rate
-    subtotal = HANDLING_FEE_QAR + setup_fee + material_cost
-    estimated_total = subtotal * MARGIN_MULTIPLIER
+    material_cost = (estimated_weight_total_g / 1000.0) * price_per_kg
+    subtotal = handling_fee + setup_fee + material_cost
+    estimated_total = subtotal * margin_multiplier
 
     return {
         "estimatedWeightG": round(estimated_weight_total_g, 3),
         "estimatedPriceQAR": round(estimated_total, 2),
-        "handlingFeeQAR": round(HANDLING_FEE_QAR, 2),
+        "handlingFeeQAR": round(handling_fee, 2),
         "setupFeeQAR": round(setup_fee, 2),
         "materialCostQAR": round(material_cost, 2),
-        "marginMultiplier": MARGIN_MULTIPLIER,
+        "marginMultiplier": margin_multiplier,
     }
 
 
@@ -291,41 +311,73 @@ async def ensure_default_admin():
         print(f"Created default admin user: {default_email}")
 
 
-async def ensure_inventory_seed():
-    """Seed default inventory if empty"""
+async def ensure_default_settings():
+    """Create default global settings if none exists"""
     database = await get_database()
-    inventory_count = await database.inventory.count_documents({})
-    if inventory_count == 0:
-        records = [
-            {"item_type": "material", "item_name": item, "available": True, "updated_at": now_iso()}
-            for item in DEFAULT_MATERIALS
-        ] + [
-            {"item_type": "color", "item_name": item, "available": True, "updated_at": now_iso()}
-            for item in DEFAULT_COLORS
-        ]
-        await database.inventory.insert_many(records)
-        print("Seeded default inventory")
+    settings = await database.settings.find_one({"key": "global"})
+    if not settings:
+        await database.settings.insert_one({
+            "key": "global",
+            **DEFAULT_SETTINGS,
+            "updated_at": now_iso(),
+        })
+        print("Created default global settings")
 
 
-async def fetch_inventory() -> Dict[str, List[Dict[str, Any]]]:
+async def ensure_default_materials():
+    """Seed default materials if empty"""
     database = await get_database()
-    await ensure_inventory_seed()
+    material_count = await database.materials.count_documents({})
+    if material_count == 0:
+        for mat in DEFAULT_MATERIALS:
+            colors = DEFAULT_MATERIAL_COLORS.get(mat["name"], [])
+            await database.materials.insert_one({
+                **mat,
+                "colors": [{"name": c, "available": True} for c in colors],
+                "created_at": now_iso(),
+                "updated_at": now_iso(),
+            })
+        print("Seeded default materials with colors")
+
+
+async def fetch_inventory() -> Dict[str, Any]:
+    """Fetch all materials with their colors for public API"""
+    database = await get_database()
     
-    cursor = database.inventory.find({}, {"_id": 0}).sort("item_name", 1)
-    rows = await cursor.to_list(length=100)
+    cursor = database.materials.find({"available": True}, {"_id": 0}).sort("name", 1)
+    materials = await cursor.to_list(length=100)
+    
+    result = []
+    for mat in materials:
+        available_colors = [c for c in mat.get("colors", []) if c.get("available", True)]
+        result.append({
+            "name": mat["name"],
+            "available": mat["available"],
+            "colors": [{"name": c["name"], "available": c["available"]} for c in available_colors],
+        })
+    
+    return {"materials": result}
 
-    materials = [
-        {"name": row["item_name"], "available": row["available"]}
-        for row in rows
-        if row["item_type"] == "material"
-    ]
-    colors = [
-        {"name": row["item_name"], "available": row["available"]}
-        for row in rows
-        if row["item_type"] == "color"
-    ]
 
-    return {"materials": materials, "colors": colors}
+async def fetch_full_inventory() -> Dict[str, Any]:
+    """Fetch all materials with full details for admin API"""
+    database = await get_database()
+    
+    cursor = database.materials.find({}, {"_id": 0}).sort("name", 1)
+    materials = await cursor.to_list(length=100)
+    
+    settings = await database.settings.find_one({"key": "global"}, {"_id": 0})
+    if not settings:
+        settings = DEFAULT_SETTINGS
+    
+    return {
+        "materials": materials,
+        "settings": {
+            "handlingFee": settings.get("handling_fee", 15.0),
+            "marginMultiplier": settings.get("margin_multiplier", 1.5),
+            "infillBaseSolidRatio": settings.get("infill_base_solid_ratio", 0.22),
+        }
+    }
 
 
 # Pydantic Models
@@ -340,13 +392,33 @@ class AdminOrderUpdateRequest(BaseModel):
     internalNotes: Optional[str] = None
 
 
-class InventoryToggleRequest(BaseModel):
+class MaterialCreateRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=50)
+    density: float = Field(gt=0, le=10)
+    pricePerKg: float = Field(ge=0)
+    setupFee: float = Field(ge=0)
+    colors: List[str] = Field(default=[])
+
+
+class MaterialUpdateRequest(BaseModel):
+    density: Optional[float] = Field(default=None, gt=0, le=10)
+    pricePerKg: Optional[float] = Field(default=None, ge=0)
+    setupFee: Optional[float] = Field(default=None, ge=0)
+    available: Optional[bool] = None
+
+
+class MaterialColorRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=50)
+
+
+class ColorToggleRequest(BaseModel):
     available: bool
 
 
-class AdminCreateRequest(BaseModel):
-    email: EmailStr
-    password: str = Field(min_length=6)
+class GlobalSettingsUpdateRequest(BaseModel):
+    handlingFee: Optional[float] = Field(default=None, ge=0)
+    marginMultiplier: Optional[float] = Field(default=None, ge=1, le=5)
+    infillBaseSolidRatio: Optional[float] = Field(default=None, ge=0.1, le=1)
 
 
 # Security
@@ -387,7 +459,8 @@ api_router = APIRouter(prefix="/api")
 async def startup_event():
     await get_database()
     await ensure_default_admin()
-    await ensure_inventory_seed()
+    await ensure_default_settings()
+    await ensure_default_materials()
 
 
 @api_router.get("/")
@@ -402,6 +475,7 @@ async def health_check():
 
 @api_router.get("/public/inventory")
 async def public_inventory():
+    """Get available materials and their colors for the quote form"""
     inventory = await fetch_inventory()
     return inventory
 
@@ -424,9 +498,9 @@ async def analyze_model(
         raise HTTPException(status_code=400, detail=f"File exceeds {max_size_mb}MB limit")
 
     analysis = analyze_mesh(file_bytes, extension)
-    pricing = estimate_pricing(
+    pricing = await estimate_pricing(
         volume_cm3=analysis["computedVolume"],
-        material=material,
+        material_name=material,
         infill_percent=infillPercent,
         quantity=quantity,
     )
@@ -474,21 +548,23 @@ async def submit_order(
         raise HTTPException(status_code=400, detail=f"File exceeds {max_size_mb}MB limit")
 
     mesh_analysis = analyze_mesh(file_bytes, extension)
-    pricing = estimate_pricing(
+    pricing = await estimate_pricing(
         volume_cm3=mesh_analysis["computedVolume"],
-        material=material,
+        material_name=material,
         infill_percent=infillPercent,
         quantity=quantity,
     )
 
-    inventory = await fetch_inventory()
-    material_map = {item["name"]: item["available"] for item in inventory["materials"]}
-    color_map = {item["name"]: item["available"] for item in inventory["colors"]}
-
-    if not material_map.get(material, False):
+    # Validate material and color
+    database = await get_database()
+    mat = await database.materials.find_one({"name": material, "available": True})
+    if not mat:
         raise HTTPException(status_code=400, detail="Selected material is currently unavailable")
-    if color != "Other/Not sure" and not color_map.get(color, False):
-        raise HTTPException(status_code=400, detail="Selected color is currently unavailable")
+    
+    # Check if color is valid for this material
+    valid_colors = [c["name"] for c in mat.get("colors", []) if c.get("available", True)]
+    if color not in valid_colors and color != "Other/Not sure":
+        raise HTTPException(status_code=400, detail=f"Color '{color}' is not available for {material}")
 
     order_id = str(uuid.uuid4())
     order_short_code = f"PF-{uuid.uuid4().hex[:7].upper()}"
@@ -528,7 +604,6 @@ async def submit_order(
         "last_updated_at": now_iso(),
     }
 
-    database = await get_database()
     await database.orders.insert_one(order_payload)
 
     return {
@@ -665,7 +740,6 @@ async def get_order_download_url(order_id: str, admin_user: Dict[str, Any] = Dep
     if not file_path.exists():
         raise HTTPException(status_code=404, detail="File not found")
 
-    # Return a direct download URL
     return {"signedUrl": f"/api/admin/files/{storage_path}", "expiresInSeconds": 3600}
 
 
@@ -763,45 +837,229 @@ async def export_orders_csv(
     )
 
 
+# =====================
+# Inventory Management
+# =====================
+
 @api_router.get("/admin/inventory")
 async def admin_inventory(admin_user: Dict[str, Any] = Depends(get_admin_user)):
-    return await fetch_inventory()
+    """Get full inventory with pricing details"""
+    return await fetch_full_inventory()
 
 
-@api_router.patch("/admin/inventory/materials/{material_name}")
-async def update_material_toggle(
-    material_name: str,
-    payload: InventoryToggleRequest,
+@api_router.get("/admin/settings")
+async def get_settings(admin_user: Dict[str, Any] = Depends(get_admin_user)):
+    """Get global pricing settings"""
+    database = await get_database()
+    settings = await database.settings.find_one({"key": "global"}, {"_id": 0})
+    if not settings:
+        settings = DEFAULT_SETTINGS
+    return {
+        "handlingFee": settings.get("handling_fee", 15.0),
+        "marginMultiplier": settings.get("margin_multiplier", 1.5),
+        "infillBaseSolidRatio": settings.get("infill_base_solid_ratio", 0.22),
+    }
+
+
+@api_router.patch("/admin/settings")
+async def update_settings(
+    payload: GlobalSettingsUpdateRequest,
     admin_user: Dict[str, Any] = Depends(get_admin_user),
 ):
+    """Update global pricing settings"""
     database = await get_database()
-    result = await database.inventory.update_one(
-        {"item_type": "material", "item_name": material_name},
-        {"$set": {"available": payload.available, "updated_at": now_iso()}}
+    
+    updates = {"updated_at": now_iso()}
+    if payload.handlingFee is not None:
+        updates["handling_fee"] = payload.handlingFee
+    if payload.marginMultiplier is not None:
+        updates["margin_multiplier"] = payload.marginMultiplier
+    if payload.infillBaseSolidRatio is not None:
+        updates["infill_base_solid_ratio"] = payload.infillBaseSolidRatio
+    
+    await database.settings.update_one(
+        {"key": "global"},
+        {"$set": updates},
+        upsert=True
+    )
+    
+    return await get_settings(admin_user)
+
+
+# =====================
+# Material Management
+# =====================
+
+@api_router.get("/admin/materials")
+async def list_materials(admin_user: Dict[str, Any] = Depends(get_admin_user)):
+    """List all materials with their colors and pricing"""
+    database = await get_database()
+    cursor = database.materials.find({}, {"_id": 0}).sort("name", 1)
+    materials = await cursor.to_list(length=100)
+    return {"materials": materials}
+
+
+@api_router.post("/admin/materials")
+async def create_material(
+    payload: MaterialCreateRequest,
+    admin_user: Dict[str, Any] = Depends(get_admin_user),
+):
+    """Create a new material"""
+    database = await get_database()
+    
+    # Check if material already exists
+    existing = await database.materials.find_one({"name": payload.name})
+    if existing:
+        raise HTTPException(status_code=400, detail=f"Material '{payload.name}' already exists")
+    
+    material = {
+        "name": payload.name,
+        "density": payload.density,
+        "price_per_kg": payload.pricePerKg,
+        "setup_fee": payload.setupFee,
+        "available": True,
+        "colors": [{"name": c, "available": True} for c in payload.colors],
+        "created_at": now_iso(),
+        "updated_at": now_iso(),
+    }
+    
+    await database.materials.insert_one(material)
+    
+    # Return without _id
+    del material["_id"] if "_id" in material else None
+    return material
+
+
+@api_router.patch("/admin/materials/{material_name}")
+async def update_material(
+    material_name: str,
+    payload: MaterialUpdateRequest,
+    admin_user: Dict[str, Any] = Depends(get_admin_user),
+):
+    """Update material properties (pricing, density, availability)"""
+    database = await get_database()
+    
+    updates = {"updated_at": now_iso()}
+    if payload.density is not None:
+        updates["density"] = payload.density
+    if payload.pricePerKg is not None:
+        updates["price_per_kg"] = payload.pricePerKg
+    if payload.setupFee is not None:
+        updates["setup_fee"] = payload.setupFee
+    if payload.available is not None:
+        updates["available"] = payload.available
+    
+    result = await database.materials.update_one(
+        {"name": material_name},
+        {"$set": updates}
     )
     
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Material not found")
     
-    return {"name": material_name, "available": payload.available}
+    material = await database.materials.find_one({"name": material_name}, {"_id": 0})
+    return material
 
 
-@api_router.patch("/admin/inventory/colors/{color_name}")
-async def update_color_toggle(
-    color_name: str,
-    payload: InventoryToggleRequest,
+@api_router.delete("/admin/materials/{material_name}")
+async def delete_material(
+    material_name: str,
     admin_user: Dict[str, Any] = Depends(get_admin_user),
 ):
+    """Delete a material"""
     database = await get_database()
-    result = await database.inventory.update_one(
-        {"item_type": "color", "item_name": color_name},
-        {"$set": {"available": payload.available, "updated_at": now_iso()}}
+    
+    result = await database.materials.delete_one({"name": material_name})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Material not found")
+    
+    return {"message": f"Material '{material_name}' deleted"}
+
+
+# =====================
+# Color Management (per material)
+# =====================
+
+@api_router.post("/admin/materials/{material_name}/colors")
+async def add_color_to_material(
+    material_name: str,
+    payload: MaterialColorRequest,
+    admin_user: Dict[str, Any] = Depends(get_admin_user),
+):
+    """Add a color to a material"""
+    database = await get_database()
+    
+    material = await database.materials.find_one({"name": material_name})
+    if not material:
+        raise HTTPException(status_code=404, detail="Material not found")
+    
+    # Check if color already exists
+    existing_colors = [c["name"] for c in material.get("colors", [])]
+    if payload.name in existing_colors:
+        raise HTTPException(status_code=400, detail=f"Color '{payload.name}' already exists for {material_name}")
+    
+    await database.materials.update_one(
+        {"name": material_name},
+        {
+            "$push": {"colors": {"name": payload.name, "available": True}},
+            "$set": {"updated_at": now_iso()}
+        }
+    )
+    
+    material = await database.materials.find_one({"name": material_name}, {"_id": 0})
+    return material
+
+
+@api_router.patch("/admin/materials/{material_name}/colors/{color_name}")
+async def update_color_availability(
+    material_name: str,
+    color_name: str,
+    payload: ColorToggleRequest,
+    admin_user: Dict[str, Any] = Depends(get_admin_user),
+):
+    """Toggle color availability for a material"""
+    database = await get_database()
+    
+    result = await database.materials.update_one(
+        {"name": material_name, "colors.name": color_name},
+        {
+            "$set": {
+                "colors.$.available": payload.available,
+                "updated_at": now_iso()
+            }
+        }
     )
     
     if result.matched_count == 0:
-        raise HTTPException(status_code=404, detail="Color not found")
+        raise HTTPException(status_code=404, detail="Material or color not found")
     
-    return {"name": color_name, "available": payload.available}
+    material = await database.materials.find_one({"name": material_name}, {"_id": 0})
+    return material
+
+
+@api_router.delete("/admin/materials/{material_name}/colors/{color_name}")
+async def remove_color_from_material(
+    material_name: str,
+    color_name: str,
+    admin_user: Dict[str, Any] = Depends(get_admin_user),
+):
+    """Remove a color from a material"""
+    database = await get_database()
+    
+    result = await database.materials.update_one(
+        {"name": material_name},
+        {
+            "$pull": {"colors": {"name": color_name}},
+            "$set": {"updated_at": now_iso()}
+        }
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Material not found")
+    
+    material = await database.materials.find_one({"name": material_name}, {"_id": 0})
+    return material
 
 
 app.include_router(api_router)
