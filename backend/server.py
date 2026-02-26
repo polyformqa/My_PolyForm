@@ -249,7 +249,11 @@ async def submit_order(
     customerEmail: EmailStr = Form(...),
     customerWhatsapp: str = Form(...),
     notes: Optional[str] = Form(default=""),
+    website: Optional[str] = Form(default=""),
 ):
+    if website and website.strip():
+        raise HTTPException(status_code=400, detail="Bot protection triggered")
+
     client_ip = get_client_ip(request)
     if not rate_limiter.is_allowed(client_ip):
         raise HTTPException(status_code=429, detail="Too many quote requests. Please try again in a while.")
