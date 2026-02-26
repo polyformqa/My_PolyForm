@@ -679,8 +679,23 @@ export const QuotePage = ({ embedded = false }) => {
           <input type="text" className="hidden" tabIndex={-1} autoComplete="off" {...register("website")} data-testid="quote-bot-protection-field" />
 
           <div className="space-y-4" data-testid="quote-model-panel-persistent">
-            <FileUploadZone file={file} onFileSelect={onFileSelect} error={fileError} />
-            {file ? <ModelViewer3D file={file} selectedColor={values.color} /> : null}
+            {!file && <FileUploadZone file={file} onFileSelect={onFileSelect} error={fileError} />}
+            {file ? (
+              <>
+                <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+                  <p className="text-sm font-semibold text-slate-800 truncate" data-testid="quote-uploaded-file-name">{file.name}</p>
+                  <button
+                    type="button"
+                    className="ml-3 shrink-0 text-xs font-semibold text-orange-600 hover:text-orange-700"
+                    onClick={() => { setFile(null); setAnalysis(null); setFileError(""); }}
+                    data-testid="quote-change-file-button"
+                  >
+                    Change file
+                  </button>
+                </div>
+                <ModelViewer3D file={file} selectedColor={values.color} />
+              </>
+            ) : null}
 
             {analyzing ? (
               <div className="space-y-2" data-testid="quote-model-analyzing-state">
