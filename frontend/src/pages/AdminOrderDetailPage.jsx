@@ -66,9 +66,20 @@ export const AdminOrderDetailPage = () => {
   const downloadFile = async () => {
     try {
       const data = await api.getDownloadUrl(orderId);
-      window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+      const token = localStorage.getItem("polyform_admin_token");
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}${data.signedUrl}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error("Download failed");
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = order?.fileOriginalName || "file";
+      a.click();
+      window.URL.revokeObjectURL(url);
     } catch {
-      toast.error("Could not create signed URL");
+      toast.error("Could not download file");
     }
   };
 
