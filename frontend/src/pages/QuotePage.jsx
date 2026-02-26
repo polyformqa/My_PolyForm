@@ -244,7 +244,6 @@ export const QuotePage = ({ embedded = false }) => {
           const settings = await api.getPublicSettings();
           for (const key of Object.keys(config)) {
             config[key].handlingFee = settings.handlingFee ?? 15;
-            config[key].shippingFee = settings.shippingFee ?? 0;
             config[key].marginMultiplier = settings.marginMultiplier ?? 1.5;
           }
         } catch {}
