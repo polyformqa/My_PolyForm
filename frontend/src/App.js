@@ -1,52 +1,51 @@
-import { useEffect } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { Toaster } from "sonner";
+import { AdminDashboardPage } from "@/pages/AdminDashboardPage";
+import { AdminLoginPage } from "@/pages/AdminLoginPage";
+import { AdminOrderDetailPage } from "@/pages/AdminOrderDetailPage";
+import { HomePage } from "@/pages/HomePage";
+import { PrivacyPage } from "@/pages/PrivacyPage";
+import { QuotePage } from "@/pages/QuotePage";
+import { TermsPage } from "@/pages/TermsPage";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
-
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
+const ProtectedAdminRoute = ({ children }) => {
+  const token = localStorage.getItem("polyform_admin_token");
+  if (!token) {
+    return <Navigate to="/admin/login" replace />;
+  }
+  return children;
 };
 
 function App() {
   return (
-    <div className="App">
+    <div className="min-h-screen bg-slate-50 text-slate-900" data-testid="polyform-app-root">
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/quote" element={<QuotePage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedAdminRoute>
+                <AdminDashboardPage />
+              </ProtectedAdminRoute>
+            }
+          />
+          <Route
+            path="/admin/orders/:orderId"
+            element={
+              <ProtectedAdminRoute>
+                <AdminOrderDetailPage />
+              </ProtectedAdminRoute>
+            }
+          />
         </Routes>
       </BrowserRouter>
+      <Toaster position="top-right" richColors />
     </div>
   );
 }
