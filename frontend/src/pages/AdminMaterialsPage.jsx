@@ -411,6 +411,28 @@ const AddMaterialForm = ({ onAdd, onCancel }) => {
           </div>
         </div>
         <div className="space-y-2">
+          <label className="text-sm font-medium text-slate-300">Description (shown in quote form)</label>
+          <Input
+            type="text"
+            placeholder="e.g., Best for prototypes and concept models..."
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            className="h-10 border-slate-700 bg-slate-950 text-slate-100"
+            data-testid="new-material-description-input"
+          />
+        </div>
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-slate-300">Best For (shown in quote form)</label>
+          <Input
+            type="text"
+            placeholder="e.g., Visual prototypes, display parts, fit checks"
+            value={bestFor}
+            onChange={(e) => setBestFor(e.target.value)}
+            className="h-10 border-slate-700 bg-slate-950 text-slate-100"
+            data-testid="new-material-bestfor-input"
+          />
+        </div>
+        <div className="space-y-2">
           <label className="text-sm font-medium text-slate-300">Colors (comma-separated)</label>
           <Input
             type="text"

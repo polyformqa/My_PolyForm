@@ -360,6 +360,8 @@ async def fetch_inventory() -> Dict[str, Any]:
             "density": mat.get("density", 1.2),
             "price_per_kg": mat.get("price_per_kg", 120),
             "setup_fee": mat.get("setup_fee", 15),
+            "description": mat.get("description", ""),
+            "best_for": mat.get("best_for", ""),
             "colors": [{"name": c["name"], "available": c["available"]} for c in available_colors],
         })
     
