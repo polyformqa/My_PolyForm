@@ -562,32 +562,35 @@ export const AdminMaterialsPage = () => {
   return (
     <div className="admin-grid-bg min-h-screen text-slate-100" data-testid="admin-materials-page">
       <header className="border-b border-slate-800 bg-slate-950/90">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orange-400">
-              POLYFORM ADMIN
-            </p>
-            <h1 className="text-2xl font-extrabold" data-testid="admin-materials-title">
-              Materials & Pricing
-            </h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              className="h-10 rounded-full border-slate-700 bg-slate-900 text-slate-100"
-              onClick={() => navigate("/admin")}
-              data-testid="back-to-dashboard-button"
-            >
-              Back to Orders
-            </Button>
-            <Button
-              variant="outline"
-              className="h-10 rounded-full border-slate-700 bg-slate-900 text-slate-100"
-              onClick={logout}
-              data-testid="admin-logout-button"
-            >
-              Logout
-            </Button>
+        <div className="mx-auto max-w-5xl px-4 py-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orange-400">
+                POLYFORM ADMIN
+              </p>
+              <h1 className="text-xl font-extrabold sm:text-2xl" data-testid="admin-materials-title">
+                Materials & Pricing
+              </h1>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                className="h-9 rounded-full border-slate-700 bg-slate-900 px-3 text-sm text-slate-100 sm:h-10 sm:px-4"
+                onClick={() => navigate("/admin")}
+                data-testid="back-to-dashboard-button"
+              >
+                <span className="hidden sm:inline">Back to Orders</span>
+                <span className="sm:hidden">Orders</span>
+              </Button>
+              <Button
+                variant="outline"
+                className="h-9 rounded-full border-slate-700 bg-slate-900 px-3 text-sm text-slate-100 sm:h-10 sm:px-4"
+                onClick={logout}
+                data-testid="admin-logout-button"
+              >
+                Logout
+              </Button>
+            </div>
           </div>
         </div>
       </header>
