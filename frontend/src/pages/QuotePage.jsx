@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { toast } from "sonner";
 import { FileUploadZone } from "@/components/features/FileUploadZone";
+import { ModelViewer3D } from "@/components/features/ModelViewer3D";
 import { OrderSummaryCard } from "@/components/features/OrderSummaryCard";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -36,6 +37,14 @@ const initialInventory = {
   colors: COLORS.map((name) => ({ name, available: true })),
 };
 
+const materialConfig = {
+  PLA: { density: 1.24, rate: 80, setup: 15 },
+  ASA: { density: 1.07, rate: 100, setup: 15 },
+  PC: { density: 1.2, rate: 120, setup: 40 },
+  "PA12-CF": { density: 1.1, rate: 120, setup: 40 },
+  TPU: { density: 1.21, rate: 120, setup: 40 },
+};
+
 const colorClassMap = {
   White: "bg-white",
   Black: "bg-black",
@@ -45,12 +54,36 @@ const colorClassMap = {
   Pink: "bg-pink-500",
 };
 
-export const QuotePage = () => {
+const estimateFromVolume = ({ volumeCm3, material, infillPercent, quantity }) => {
+  if (!volumeCm3) return null;
+
+  const config = materialConfig[material] || { density: 1.2, rate: 120, setup: 40 };
+  const safeQuantity = Math.max(1, Number(quantity) || 1);
+  const safeInfill = Math.max(0, Math.min(100, Number(infillPercent) || 20)) / 100;
+  const estimatedWeightG = volumeCm3 * config.density * safeInfill * safeQuantity;
+  const materialCostQAR = (estimatedWeightG / 1000) * config.rate;
+  const handlingFeeQAR = 15;
+  const setupFeeQAR = config.setup;
+  const subtotalQAR = handlingFeeQAR + setupFeeQAR + materialCostQAR;
+  const estimatedPriceQAR = subtotalQAR * 1.5;
+
+  return {
+    estimatedWeightG: Number(estimatedWeightG.toFixed(3)),
+    materialCostQAR: Number(materialCostQAR.toFixed(2)),
+    handlingFeeQAR,
+    setupFeeQAR,
+    estimatedPriceQAR: Number(estimatedPriceQAR.toFixed(2)),
+  };
+};
+
+export const QuotePage = ({ embedded = false }) => {
   const [currentStep, setCurrentStep] = useState(1);
   const [file, setFile] = useState(null);
   const [fileError, setFileError] = useState("");
+  const [analyzing, setAnalyzing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [confirmation, setConfirmation] = useState(null);
+  const [analysis, setAnalysis] = useState(null);
   const [inventory, setInventory] = useState(initialInventory);
 
   const {
@@ -80,6 +113,17 @@ export const QuotePage = () => {
   const availableMaterials = useMemo(() => inventory.materials || [], [inventory.materials]);
   const availableColors = useMemo(() => inventory.colors || [], [inventory.colors]);
 
+  const liveEstimate = useMemo(
+    () =>
+      estimateFromVolume({
+        volumeCm3: analysis?.computedVolume,
+        material: values.material,
+        infillPercent: values.infillPercent,
+        quantity: values.quantity,
+      }),
+    [analysis?.computedVolume, values.material, values.infillPercent, values.quantity],
+  );
+
   useEffect(() => {
     const loadInventory = async () => {
       try {
@@ -90,8 +134,27 @@ export const QuotePage = () => {
     loadInventory();
   }, []);
 
-  const onFileSelect = (nextFile) => {
+  const analyzeFile = async (targetFile, payload) => {
+    try {
+      setAnalyzing(true);
+      const formData = new FormData();
+      formData.append("file", targetFile);
+      formData.append("quantity", String(payload.quantity));
+      formData.append("material", payload.material);
+      formData.append("infillPercent", String(payload.infillPercent));
+      const response = await api.analyzeModel(formData);
+      setAnalysis(response);
+    } catch (error) {
+      setAnalysis(null);
+      setFileError(error?.response?.data?.detail || "Unable to analyze the uploaded model.");
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
+  const onFileSelect = async (nextFile) => {
     setFileError("");
+    setAnalysis(null);
     if (!nextFile) return;
 
     const ext = nextFile.name.split(".").pop()?.toLowerCase() || "";
@@ -105,13 +168,23 @@ export const QuotePage = () => {
       setFile(null);
       return;
     }
+
     setFile(nextFile);
+    await analyzeFile(nextFile, {
+      quantity: values.quantity,
+      material: values.material,
+      infillPercent: values.infillPercent,
+    });
   };
 
   const validateCurrentStep = async () => {
     if (currentStep === 1) {
       if (!file) {
         setFileError("Please upload a 3D file before continuing.");
+        return false;
+      }
+      if (!analysis?.computedVolume) {
+        setFileError("Please wait until model analysis is complete.");
         return false;
       }
       return true;
@@ -168,7 +241,42 @@ export const QuotePage = () => {
 
   const renderStepContent = () => {
     if (currentStep === 1) {
-      return <FileUploadZone file={file} onFileSelect={onFileSelect} error={fileError} />;
+      return (
+        <div className="space-y-4" data-testid="quote-upload-step-content">
+          <FileUploadZone file={file} onFileSelect={onFileSelect} error={fileError} />
+
+          {file ? <ModelViewer3D file={file} /> : null}
+
+          {analyzing ? (
+            <p className="text-sm font-medium text-slate-600" data-testid="quote-model-analyzing-state">
+              Analyzing model geometry...
+            </p>
+          ) : null}
+
+          {analysis?.computedVolume ? (
+            <div className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-3" data-testid="quote-analysis-metrics-card">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Volume</p>
+                <p className="text-lg font-bold text-slate-900" data-testid="quote-analysis-volume-value">
+                  {analysis.computedVolume} cm³
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Dimensions</p>
+                <p className="text-sm font-semibold text-slate-900" data-testid="quote-analysis-dimensions-value">
+                  {analysis.computedDimensionsX} × {analysis.computedDimensionsY} × {analysis.computedDimensionsZ} mm
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Live Estimate</p>
+                <p className="text-lg font-bold text-orange-600" data-testid="quote-analysis-estimate-value">
+                  {liveEstimate?.estimatedPriceQAR ? `${liveEstimate.estimatedPriceQAR} QAR` : "—"}
+                </p>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      );
     }
 
     if (currentStep === 2) {
@@ -177,7 +285,23 @@ export const QuotePage = () => {
           <label className="text-sm font-semibold text-slate-700" htmlFor="quantity" data-testid="quote-quantity-label">
             Quantity
           </label>
-          <Input id="quantity" type="number" min={1} className="h-12 text-lg" data-testid="quote-quantity-input" {...register("quantity")} />
+          <Input
+            id="quantity"
+            type="number"
+            min={1}
+            className="h-12 text-lg"
+            data-testid="quote-quantity-input"
+            {...register("quantity")}
+            onBlur={async () => {
+              if (file && analysis?.computedVolume) {
+                await analyzeFile(file, {
+                  quantity: getValues("quantity"),
+                  material: getValues("material"),
+                  infillPercent: getValues("infillPercent"),
+                });
+              }
+            }}
+          />
           {errors.quantity ? (
             <p className="text-sm text-red-600" data-testid="quote-quantity-error">
               {errors.quantity.message}
@@ -197,7 +321,16 @@ export const QuotePage = () => {
                 key={item.name}
                 type="button"
                 disabled={!item.available}
-                onClick={() => setValue("material", item.name, { shouldValidate: true })}
+                onClick={async () => {
+                  setValue("material", item.name, { shouldValidate: true });
+                  if (file && analysis?.computedVolume) {
+                    await analyzeFile(file, {
+                      quantity: getValues("quantity"),
+                      material: item.name,
+                      infillPercent: getValues("infillPercent"),
+                    });
+                  }
+                }}
                 className={cn(
                   "h-12 rounded-xl border text-sm font-bold transition-colors",
                   selected ? "border-orange-500 bg-orange-500 text-white" : "border-slate-300 bg-white text-slate-800",
@@ -223,7 +356,16 @@ export const QuotePage = () => {
               <button
                 key={option.value}
                 type="button"
-                onClick={() => setValue("infillPercent", option.value, { shouldValidate: true })}
+                onClick={async () => {
+                  setValue("infillPercent", option.value, { shouldValidate: true });
+                  if (file && analysis?.computedVolume) {
+                    await analyzeFile(file, {
+                      quantity: getValues("quantity"),
+                      material: getValues("material"),
+                      infillPercent: option.value,
+                    });
+                  }
+                }}
                 className={cn(
                   "h-14 rounded-xl border px-3 text-sm font-bold transition-colors",
                   selected ? "border-orange-500 bg-orange-500 text-white" : "border-slate-300 bg-white text-slate-800",
@@ -322,10 +464,12 @@ export const QuotePage = () => {
               ["Material", values.material],
               ["Infill", `${values.infillPercent}%`],
               ["Color", values.color],
+              ["Volume", analysis?.computedVolume ? `${analysis.computedVolume} cm³` : "—"],
+              ["Estimated Price", liveEstimate?.estimatedPriceQAR ? `${liveEstimate.estimatedPriceQAR} QAR` : "—"],
               ["Email", values.customerEmail],
               ["WhatsApp", values.customerWhatsapp],
             ].map(([label, value]) => (
-              <div key={label} className="flex items-center justify-between border-b border-slate-100 pb-2" data-testid={`quote-review-${String(label).toLowerCase()}`}>
+              <div key={label} className="flex items-center justify-between border-b border-slate-100 pb-2" data-testid={`quote-review-${String(label).toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
                 <dt className="text-slate-500">{label}</dt>
                 <dd className="font-semibold text-slate-900">{value}</dd>
               </div>
@@ -336,122 +480,133 @@ export const QuotePage = () => {
     );
   };
 
-  if (confirmation) {
+  const confirmationContent = (
+    <Card className="rounded-3xl border-slate-200 shadow-sm" data-testid="quote-confirmation-card">
+      <CardContent className="space-y-6 p-8 sm:p-12">
+        <div className="flex items-center gap-3 text-emerald-600" data-testid="quote-confirmation-icon-row">
+          <CheckCircle2 className="h-7 w-7" />
+          <p className="text-lg font-semibold">Quote request submitted</p>
+        </div>
+
+        <h1 className="text-3xl font-extrabold text-slate-900" data-testid="quote-confirmation-title">
+          Thank you. Your Order ID is {confirmation.orderShortCode}
+        </h1>
+
+        <p className="text-sm text-slate-600" data-testid="quote-confirmation-message">
+          We will contact you on WhatsApp/email with the next step and confirmed quotation.
+        </p>
+
+        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5" data-testid="quote-confirmation-order-meta">
+          <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Estimated price</p>
+          <p className="mt-2 text-2xl font-extrabold text-orange-600" data-testid="quote-confirmation-estimated-price">
+            {confirmation.estimatedPriceQAR ? `${confirmation.estimatedPriceQAR} QAR` : "—"}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-3">
+          {confirmation.whatsappChatLink ? (
+            <a href={confirmation.whatsappChatLink} target="_blank" rel="noreferrer" data-testid="quote-confirmation-whatsapp-link">
+              <Button className="h-12 rounded-full bg-orange-500 px-7 text-white hover:bg-orange-600" data-testid="quote-confirmation-whatsapp-button">
+                Open WhatsApp chat
+              </Button>
+            </a>
+          ) : null}
+          <Button
+            variant="outline"
+            className="h-12 rounded-full px-7"
+            onClick={() => {
+              setConfirmation(null);
+              setCurrentStep(1);
+            }}
+            data-testid="quote-confirmation-new-request-button"
+          >
+            Start another request
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+
+  const quoteFormContent = (
+    <>
+      <Card className="rounded-3xl border-slate-200 shadow-sm" data-testid="quote-form-card">
+        <CardHeader>
+          <CardTitle className="text-3xl font-extrabold text-slate-900" data-testid="quote-form-title">
+            Get Quote
+          </CardTitle>
+          <p className="text-sm text-slate-500" data-testid="quote-step-label">
+            Step {currentStep} of {steps.length}: {steps[currentStep - 1]}
+          </p>
+          <Progress value={progress} className="h-2 bg-slate-200" data-testid="quote-progress" />
+        </CardHeader>
+
+        <CardContent className="space-y-6">
+          <input type="text" className="hidden" tabIndex={-1} autoComplete="off" {...register("website")} data-testid="quote-bot-protection-field" />
+          <div className="step-enter" data-testid={`quote-step-${currentStep}`}>
+            {renderStepContent()}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
+            <Button
+              type="button"
+              variant="outline"
+              className="h-12 rounded-full px-6"
+              disabled={currentStep === 1 || submitting}
+              onClick={goBack}
+              data-testid="quote-back-button"
+            >
+              <ChevronLeft className="mr-2 h-4 w-4" />
+              Back
+            </Button>
+
+            {currentStep < steps.length ? (
+              <Button
+                type="button"
+                className="h-12 rounded-full bg-slate-900 px-7 text-white hover:bg-slate-800"
+                onClick={goNext}
+                disabled={analyzing}
+                data-testid="quote-next-button"
+              >
+                Next
+                <ChevronRight className="ml-2 h-4 w-4" />
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                className="h-12 rounded-full bg-orange-500 px-7 text-white hover:bg-orange-600"
+                onClick={submit}
+                disabled={submitting || analyzing}
+                data-testid="quote-submit-button"
+              >
+                {submitting ? "Submitting..." : "Request Quote"}
+              </Button>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      <OrderSummaryCard values={values} fileName={file?.name} analysis={analysis} estimate={liveEstimate} />
+    </>
+  );
+
+  const mainSection = (
+    <section id="quote" className={cn("mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-[1.4fr_0.9fr] lg:px-8", embedded ? "py-8" : "py-10")} data-testid="quote-page">
+      {confirmation ? confirmationContent : quoteFormContent}
+    </section>
+  );
+
+  if (embedded) {
     return (
-      <div className="min-h-screen bg-slate-50" data-testid="quote-confirmation-page">
-        <SiteHeader />
-        <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
-          <Card className="rounded-3xl border-slate-200 shadow-sm">
-            <CardContent className="space-y-6 p-8 sm:p-12">
-              <div className="flex items-center gap-3 text-emerald-600" data-testid="quote-confirmation-icon-row">
-                <CheckCircle2 className="h-7 w-7" />
-                <p className="text-lg font-semibold">Quote request submitted</p>
-              </div>
-
-              <h1 className="text-3xl font-extrabold text-slate-900" data-testid="quote-confirmation-title">
-                Thank you. Your Order ID is {confirmation.orderShortCode}
-              </h1>
-
-              <p className="text-sm text-slate-600" data-testid="quote-confirmation-message">
-                We will contact you on WhatsApp/email with the next step and confirmed quotation.
-              </p>
-
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5" data-testid="quote-confirmation-order-meta">
-                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Order reference</p>
-                <p className="mt-2 text-2xl font-extrabold text-slate-900" data-testid="quote-confirmation-order-code">
-                  {confirmation.orderShortCode}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-3">
-                {confirmation.whatsappChatLink ? (
-                  <a href={confirmation.whatsappChatLink} target="_blank" rel="noreferrer" data-testid="quote-confirmation-whatsapp-link">
-                    <Button className="h-12 rounded-full bg-orange-500 px-7 text-white hover:bg-orange-600" data-testid="quote-confirmation-whatsapp-button">
-                      Open WhatsApp chat
-                    </Button>
-                  </a>
-                ) : null}
-                <Button
-                  variant="outline"
-                  className="h-12 rounded-full px-7"
-                  onClick={() => {
-                    setConfirmation(null);
-                    setCurrentStep(1);
-                  }}
-                  data-testid="quote-confirmation-new-request-button"
-                >
-                  Start another request
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </main>
-        <SiteFooter />
+      <div className="w-full" data-testid="quote-embedded-wrapper">
+        {mainSection}
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50" data-testid="quote-page">
+    <div className="min-h-screen bg-slate-50" data-testid="quote-standalone-page">
       <SiteHeader />
-      <main className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.4fr_0.9fr] lg:px-8">
-        <Card className="rounded-3xl border-slate-200 shadow-sm" data-testid="quote-form-card">
-          <CardHeader>
-            <CardTitle className="text-3xl font-extrabold text-slate-900" data-testid="quote-form-title">
-              Get Quote
-            </CardTitle>
-            <p className="text-sm text-slate-500" data-testid="quote-step-label">
-              Step {currentStep} of {steps.length}: {steps[currentStep - 1]}
-            </p>
-            <Progress value={progress} className="h-2 bg-slate-200" data-testid="quote-progress" />
-          </CardHeader>
-
-          <CardContent className="space-y-6">
-            <input type="text" className="hidden" tabIndex={-1} autoComplete="off" {...register("website")} data-testid="quote-bot-protection-field" />
-            <div className="step-enter" data-testid={`quote-step-${currentStep}`}>
-              {renderStepContent()}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
-              <Button
-                type="button"
-                variant="outline"
-                className="h-12 rounded-full px-6"
-                disabled={currentStep === 1 || submitting}
-                onClick={goBack}
-                data-testid="quote-back-button"
-              >
-                <ChevronLeft className="mr-2 h-4 w-4" />
-                Back
-              </Button>
-
-              {currentStep < steps.length ? (
-                <Button
-                  type="button"
-                  className="h-12 rounded-full bg-slate-900 px-7 text-white hover:bg-slate-800"
-                  onClick={goNext}
-                  data-testid="quote-next-button"
-                >
-                  Next
-                  <ChevronRight className="ml-2 h-4 w-4" />
-                </Button>
-              ) : (
-                <Button
-                  type="button"
-                  className="h-12 rounded-full bg-orange-500 px-7 text-white hover:bg-orange-600"
-                  onClick={submit}
-                  disabled={submitting}
-                  data-testid="quote-submit-button"
-                >
-                  {submitting ? "Submitting..." : "Request Quote"}
-                </Button>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-
-        <OrderSummaryCard values={values} fileName={file?.name} />
-      </main>
+      {mainSection}
       <SiteFooter />
     </div>
   );
