@@ -63,7 +63,7 @@ const materialDescriptions = {
 };
 
 // Order materials from most basic to most specialized
-const materialOrder = ["PLA", "ASA", "TPU", "PC", "PA12-CF"];
+const materialOrder = ["PLA", "ASA", "PC", "TPU", "PA12-CF"];
 
 // Default material config for local calculations (fallback)
 const defaultMaterialConfig = {
