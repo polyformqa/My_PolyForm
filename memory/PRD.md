@@ -14,29 +14,28 @@ POLYFORM is a Qatar-based 3D printing service website that allows customers to u
 
 ### Public Website
 - [x] Homepage with hero section including "How It Works" visual flow (Upload → Configure → Submit → Print → Deliver)
-- [x] Qatar flag emoji 🇶🇦 next to "Qatar"
+- [x] Qatar flag emoji next to "Qatar"
 - [x] POLYFORM logo in header
 - [x] Multi-step quote form with bold section titles
 - [x] 3D file upload (.STL, .3MF) with drag/drop
 - [x] 3D model viewer with real-time color preview (default: White)
-- [x] Live price estimation with disclaimer about beta estimates
+- [x] Live price estimation with disclaimer above Order Summary card
 - [x] Material selection ordered: PLA → ASA → PC → TPU → PA12-CF
 - [x] Material-dependent color options
+- [x] Dynamic material descriptions from backend (admin-managed)
 - [x] Print Strength selection: Standard, Strong, Solid (no percentages)
 - [x] Contact form: WhatsApp mandatory with +974 default, Email optional
 - [x] Quote submission with order confirmation
 - [x] Terms of Service page
 - [x] Privacy Policy page
+- [x] Admin link in footer
 
 ### Pricing Formula
 ```
-Total = (Handling Fee + Setup Fee + Material Cost) * 1.5
-- Handling Fee: 15 QAR
-- Setup Fee: 15 QAR (PLA/ASA) or 40 QAR (others)
-- Material Cost: Weight (kg) * Material Rate
+Total = Handling Fee + Shipping Fee + Setup Fee + (Material Cost × Margin Multiplier)
 ```
 
-### Admin Dashboard (Completed 2025-02-26)
+### Admin Dashboard
 - [x] Secure admin login with JWT authentication
 - [x] Orders list with pagination
 - [x] Filter orders by status, material, date range
@@ -48,11 +47,11 @@ Total = (Handling Fee + Setup Fee + Material Cost) * 1.5
 - [x] CSV export of orders
 - [x] Logout functionality
 
-### Materials & Pricing Management (Completed 2025-02-26)
-- [x] Global pricing settings (handling fee, margin multiplier)
-- [x] Add/remove materials
+### Materials & Pricing Management
+- [x] Global pricing settings (handling fee, shipping fee, margin multiplier)
+- [x] Add/remove materials with description and "best for" fields
 - [x] Edit material pricing (price per kg, setup fee)
-- [x] Edit material properties (density)
+- [x] Edit material properties (density, description, best for)
 - [x] Toggle material availability
 - [x] Material-dependent colors (each material has its own color set)
 - [x] Add/remove colors per material
@@ -63,7 +62,7 @@ Total = (Handling Fee + Setup Fee + Material Cost) * 1.5
 ### Public
 - `GET /api/` - API root
 - `GET /api/health` - Health check
-- `GET /api/public/inventory` - Get available materials with their colors
+- `GET /api/public/inventory` - Get available materials with colors, descriptions, best_for
 - `POST /api/public/analyze-model` - Upload & analyze 3D file
 - `POST /api/public/orders` - Submit quote request
 
@@ -80,8 +79,8 @@ Total = (Handling Fee + Setup Fee + Material Cost) * 1.5
 - `GET /api/admin/settings` - Get global pricing settings
 - `PATCH /api/admin/settings` - Update global pricing settings
 - `GET /api/admin/materials` - List all materials
-- `POST /api/admin/materials` - Create new material
-- `PATCH /api/admin/materials/{name}` - Update material
+- `POST /api/admin/materials` - Create new material (with description, bestFor)
+- `PATCH /api/admin/materials/{name}` - Update material (with description, bestFor)
 - `DELETE /api/admin/materials/{name}` - Delete material
 - `POST /api/admin/materials/{name}/colors` - Add color to material
 - `PATCH /api/admin/materials/{name}/colors/{color}` - Toggle color
@@ -106,6 +105,8 @@ Total = (Handling Fee + Setup Fee + Material Cost) * 1.5
   "price_per_kg": 80.0,
   "setup_fee": 15.0,
   "available": true,
+  "description": "Best for prototypes and concept models.",
+  "best_for": "Visual prototypes, display parts, fit checks",
   "colors": [
     {"name": "White", "available": true},
     {"name": "Black", "available": true}
@@ -120,6 +121,7 @@ Total = (Handling Fee + Setup Fee + Material Cost) * 1.5
 {
   "key": "global",
   "handling_fee": 15.0,
+  "shipping_fee": 0.0,
   "margin_multiplier": 1.5,
   "infill_base_solid_ratio": 0.22,
   "updated_at": "ISO8601"
@@ -169,20 +171,14 @@ QUOTE_RATE_LIMIT_PER_HOUR=8
 
 ## Pending/Future Tasks
 
-### P1 - User Feedback Items (from previous session)
-- [ ] Keep 3D model viewer visible after clicking "Next" in form
-- [ ] Fix weight calculation accuracy
-- [ ] Improve Hero section design
-- [ ] Fix Home button in navigation
-- [ ] Add material descriptions
-- [ ] Model color updates when selecting color
-- [ ] Format volume to 2 decimal points
+### P1 - Email Notifications
+- [ ] Email notifications (Resend) for admin and customer on quote submission (user deferred, needs API key)
 
 ### P2 - Future Enhancements
-- [ ] Email notifications (SendGrid/Resend) for admin and customer
 - [ ] Rate limiting improvements
 - [ ] Bot protection (hCaptcha)
 - [ ] Admin user management (add/remove admins)
+- [ ] Admin order management enhancements (status updates UI improvements)
 
 ## File Structure
 ```
@@ -191,31 +187,38 @@ QUOTE_RATE_LIMIT_PER_HOUR=8
 │   ├── .env
 │   ├── requirements.txt
 │   ├── server.py
-│   ├── uploads/           # 3D file storage
+│   ├── uploads/
 │   └── tests/
-│       └── test_admin_dashboard.py
+│       ├── test_admin_api.py
+│       └── test_p0_material_fields.py
 ├── frontend/
 │   ├── .env
 │   ├── package.json
 │   └── src/
 │       ├── App.js
 │       ├── components/
-│       │   ├── features/  # AdminInventoryPanel, AdminOrderFilters, etc.
-│       │   └── ui/        # shadcn components
+│       │   ├── features/
+│       │   ├── layout/
+│       │   │   ├── SiteHeader.jsx
+│       │   │   └── SiteFooter.jsx
+│       │   └── ui/
 │       ├── lib/
 │       │   ├── api.js
-│       │   └── constants.js
+│       │   ├── constants.js
+│       │   └── utils.js
 │       └── pages/
 │           ├── AdminDashboardPage.jsx
 │           ├── AdminLoginPage.jsx
+│           ├── AdminMaterialsPage.jsx
 │           ├── AdminOrderDetailPage.jsx
 │           ├── HomePage.jsx
 │           ├── PrivacyPage.jsx
+│           ├── QuotePage.jsx
 │           └── TermsPage.jsx
 └── memory/
     └── PRD.md
 ```
 
 ## Testing
-- Backend: 27 tests in `/app/backend/tests/test_admin_dashboard.py`
-- All tests passing (pytest)
+- Backend: pytest suites in `/app/backend/tests/`
+- Test reports: `/app/test_reports/`
