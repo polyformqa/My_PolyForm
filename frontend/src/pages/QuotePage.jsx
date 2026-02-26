@@ -270,8 +270,8 @@ export const QuotePage = ({ embedded = false }) => {
     if (!nextFile) return;
 
     const ext = nextFile.name.split(".").pop()?.toLowerCase() || "";
-    if (!["stl", "3mf"].includes(ext)) {
-      setFileError("Only STL and 3MF files are accepted.");
+    if (!["stl", "3mf", "obj", "step", "stp"].includes(ext)) {
+      setFileError("Only STL, 3MF, OBJ, and STEP files are accepted.");
       setFile(null);
       return;
     }
