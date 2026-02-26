@@ -31,6 +31,7 @@ const quoteSchema = z.object({
 
 const steps = ["Upload", "Quantity", "Material", "Strength", "Color", "Details", "Review"];
 const maxUploadBytes = 100 * 1024 * 1024;
+const INFILL_BASE_SOLID_RATIO = 0.22;
 
 const initialInventory = {
   materials: MATERIALS.map((name) => ({ name, available: true })),
@@ -54,13 +55,16 @@ const colorClassMap = {
   Pink: "bg-pink-500",
 };
 
+const round2 = (value) => Number(value || 0).toFixed(2);
+
 const estimateFromVolume = ({ volumeCm3, material, infillPercent, quantity }) => {
   if (!volumeCm3) return null;
 
   const config = materialConfig[material] || { density: 1.2, rate: 120, setup: 40 };
   const safeQuantity = Math.max(1, Number(quantity) || 1);
   const safeInfill = Math.max(0, Math.min(100, Number(infillPercent) || 20)) / 100;
-  const estimatedWeightG = volumeCm3 * config.density * safeInfill * safeQuantity;
+  const effectiveSolidRatio = Math.min(1, INFILL_BASE_SOLID_RATIO + (1 - INFILL_BASE_SOLID_RATIO) * safeInfill);
+  const estimatedWeightG = volumeCm3 * config.density * effectiveSolidRatio * safeQuantity;
   const materialCostQAR = (estimatedWeightG / 1000) * config.rate;
   const handlingFeeQAR = 15;
   const setupFeeQAR = config.setup;
@@ -242,39 +246,10 @@ export const QuotePage = ({ embedded = false }) => {
   const renderStepContent = () => {
     if (currentStep === 1) {
       return (
-        <div className="space-y-4" data-testid="quote-upload-step-content">
-          <FileUploadZone file={file} onFileSelect={onFileSelect} error={fileError} />
-
-          {file ? <ModelViewer3D file={file} /> : null}
-
-          {analyzing ? (
-            <p className="text-sm font-medium text-slate-600" data-testid="quote-model-analyzing-state">
-              Analyzing model geometry...
-            </p>
-          ) : null}
-
-          {analysis?.computedVolume ? (
-            <div className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-3" data-testid="quote-analysis-metrics-card">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Volume</p>
-                <p className="text-lg font-bold text-slate-900" data-testid="quote-analysis-volume-value">
-                  {analysis.computedVolume} cm³
-                </p>
-              </div>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Dimensions</p>
-                <p className="text-sm font-semibold text-slate-900" data-testid="quote-analysis-dimensions-value">
-                  {analysis.computedDimensionsX} × {analysis.computedDimensionsY} × {analysis.computedDimensionsZ} mm
-                </p>
-              </div>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Live Estimate</p>
-                <p className="text-lg font-bold text-orange-600" data-testid="quote-analysis-estimate-value">
-                  {liveEstimate?.estimatedPriceQAR ? `${liveEstimate.estimatedPriceQAR} QAR` : "—"}
-                </p>
-              </div>
-            </div>
-          ) : null}
+        <div className="rounded-2xl border border-orange-200 bg-orange-50 p-4" data-testid="quote-upload-step-content">
+          <p className="text-sm font-semibold text-orange-700" data-testid="quote-upload-step-help-text">
+            Upload your file above. Then click <strong>Next</strong> to continue with quantity, material, and other options below the viewer.
+          </p>
         </div>
       );
     }
@@ -441,7 +416,7 @@ export const QuotePage = ({ embedded = false }) => {
               ["Material", values.material],
               ["Infill", `${values.infillPercent}%`],
               ["Color", values.color],
-              ["Volume", analysis?.computedVolume ? `${analysis.computedVolume} cm³` : "—"],
+              ["Volume", analysis?.computedVolume ? `${round2(analysis.computedVolume)} cm³` : "—"],
               ["Estimated Price", liveEstimate?.estimatedPriceQAR ? `${liveEstimate.estimatedPriceQAR} QAR` : "—"],
               ["Email", values.customerEmail],
               ["WhatsApp", values.customerWhatsapp],
@@ -519,6 +494,41 @@ export const QuotePage = ({ embedded = false }) => {
 
         <CardContent className="space-y-6">
           <input type="text" className="hidden" tabIndex={-1} autoComplete="off" {...register("website")} data-testid="quote-bot-protection-field" />
+
+          <div className="space-y-4" data-testid="quote-model-panel-persistent">
+            <FileUploadZone file={file} onFileSelect={onFileSelect} error={fileError} />
+            {file ? <ModelViewer3D file={file} selectedColor={values.color} /> : null}
+
+            {analyzing ? (
+              <p className="text-sm font-medium text-slate-600" data-testid="quote-model-analyzing-state">
+                Analyzing model geometry...
+              </p>
+            ) : null}
+
+            {analysis?.computedVolume ? (
+              <div className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-3" data-testid="quote-analysis-metrics-card">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Volume</p>
+                  <p className="text-lg font-bold text-slate-900" data-testid="quote-analysis-volume-value">
+                    {round2(analysis.computedVolume)} cm³
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Dimensions</p>
+                  <p className="text-sm font-semibold text-slate-900" data-testid="quote-analysis-dimensions-value">
+                    {analysis.computedDimensionsX} × {analysis.computedDimensionsY} × {analysis.computedDimensionsZ} mm
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Live Estimate</p>
+                  <p className="text-lg font-bold text-orange-600" data-testid="quote-analysis-estimate-value">
+                    {liveEstimate?.estimatedPriceQAR ? `${liveEstimate.estimatedPriceQAR} QAR` : "—"}
+                  </p>
+                </div>
+              </div>
+            ) : null}
+          </div>
+
           <div className="step-enter" data-testid={`quote-step-${currentStep}`}>
             {renderStepContent()}
           </div>
