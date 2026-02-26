@@ -22,6 +22,7 @@ create table if not exists public.orders (
   computed_dimensions_z numeric,
   computed_volume numeric,
   estimated_weight_g numeric,
+  estimated_price_qar numeric,
   quoted_price_qar numeric,
   internal_notes text,
   last_updated_at timestamptz not null default now()
