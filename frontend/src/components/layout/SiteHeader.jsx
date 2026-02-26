@@ -9,11 +9,11 @@ export const SiteHeader = () => {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/95 backdrop-blur" data-testid="site-header">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-        <Link to="/" className="flex items-center gap-2" data-testid="site-logo-link">
+        <Link to="/" className="flex items-center" data-testid="site-logo-link">
           <img 
             src="/polyform-logo.png" 
             alt="POLYFORM" 
-            className="h-12 w-auto sm:h-14"
+            className="h-auto w-36 sm:w-44 object-contain"
             data-testid="site-logo-image"
           />
         </Link>
