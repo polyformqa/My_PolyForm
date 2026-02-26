@@ -1,0 +1,189 @@
+{
+  "brand": {
+    "name": "POLYFORM",
+    "slogan": "Limitless Ideas in Solid Form",
+    "tone": "Industrial, Minimalist, Premium, Precision",
+    "audience": "Engineers, Architects, Designers, Hobbyists",
+    "keywords": ["Precision", "Solid", "Limitless", "Form"]
+  },
+  "typography": {
+    "font_family": {
+      "headings": "Manrope, sans-serif",
+      "body": "Inter, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "scale": {
+      "h1": "text-5xl md:text-7xl font-bold tracking-tight leading-tight",
+      "h2": "text-4xl md:text-5xl font-semibold tracking-tight",
+      "h3": "text-2xl md:text-3xl font-medium",
+      "body_lg": "text-lg md:text-xl leading-relaxed text-slate-600 dark:text-slate-300",
+      "body": "text-base leading-relaxed text-slate-600 dark:text-slate-300",
+      "caption": "text-sm text-slate-500 uppercase tracking-wider font-semibold"
+    }
+  },
+  "colors": {
+    "palette": {
+      "primary": {
+        "DEFAULT": "#0F172A",
+        "foreground": "#F8FAFC",
+        "50": "#F8FAFC",
+        "100": "#F1F5F9",
+        "200": "#E2E8F0",
+        "300": "#CBD5E1",
+        "400": "#94A3B8",
+        "500": "#64748B",
+        "600": "#475569",
+        "700": "#334155",
+        "800": "#1E293B",
+        "900": "#0F172A",
+        "950": "#020617"
+      },
+      "accent": {
+        "DEFAULT": "#F97316",
+        "foreground": "#FFFFFF",
+        "50": "#FFF7ED",
+        "100": "#FFEDD5",
+        "200": "#FED7AA",
+        "300": "#FDBA74",
+        "400": "#FB923C",
+        "500": "#F97316",
+        "600": "#EA580C",
+        "700": "#C2410C",
+        "800": "#9A3412",
+        "900": "#7C2D12"
+      },
+      "background": {
+        "light": "#FFFFFF",
+        "dark": "#020617"
+      },
+      "surface": {
+        "light": "#F8FAFC",
+        "dark": "#0F172A"
+      }
+    },
+    "usage": {
+      "primary_action": "bg-accent-500 hover:bg-accent-600 text-white shadow-lg shadow-accent-500/20",
+      "secondary_action": "bg-slate-100 hover:bg-slate-200 text-slate-900 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-white",
+      "text_primary": "text-slate-900 dark:text-white",
+      "text_secondary": "text-slate-500 dark:text-slate-400",
+      "border_default": "border-slate-200 dark:border-slate-800",
+      "border_active": "border-accent-500"
+    }
+  },
+  "visual_enhancers": {
+    "radius": {
+      "card": "rounded-xl",
+      "button": "rounded-lg",
+      "input": "rounded-lg"
+    },
+    "shadows": {
+      "card": "shadow-sm hover:shadow-md transition-shadow duration-300",
+      "floating": "shadow-xl shadow-slate-900/10 dark:shadow-black/40",
+      "glow": "shadow-[0_0_20px_rgba(249,115,22,0.3)]"
+    },
+    "glassmorphism": {
+      "light": "bg-white/80 backdrop-blur-md border border-white/20",
+      "dark": "bg-slate-900/80 backdrop-blur-md border border-white/10"
+    },
+    "gradients": {
+      "hero_overlay": "bg-gradient-to-b from-transparent to-white dark:to-slate-950",
+      "brand_mesh": "bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-100 via-white to-white dark:from-slate-900 dark:via-slate-950 dark:to-black"
+    }
+  },
+  "layout_strategy": {
+    "container": {
+      "max_width": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+      "section_spacing": "py-24 md:py-32"
+    },
+    "grid_system": {
+      "features": "grid grid-cols-1 md:grid-cols-3 gap-8",
+      "dashboard": "grid grid-cols-1 md:grid-cols-4 gap-6",
+      "bento": "grid grid-cols-1 md:grid-cols-6 lg:grid-cols-12 gap-4 auto-rows-[minmax(180px,auto)]"
+    }
+  },
+  "components": {
+    "shadcn_required": [
+      "Button",
+      "Input",
+      "Select",
+      "Card",
+      "Dialog",
+      "Form",
+      "Label",
+      "Table",
+      "Badge",
+      "Tabs",
+      "Sonner",
+      "Sheet",
+      "DropdownMenu",
+      "Progress",
+      "Slider",
+      "Switch",
+      "Separator"
+    ],
+    "custom_components": [
+      {
+        "name": "FileUploadZone",
+        "description": "Drag & drop zone with dashed border, handling STL/3MF validation and preview states."
+      },
+      {
+        "name": "QuoteSummaryCard",
+        "description": "Sticky card showing current selections (Material, Infill, Color) and estimated price/volume."
+      },
+      {
+        "name": "ModelViewer",
+        "description": "Simplified 3D viewer or static placeholder for uploaded files."
+      },
+      {
+        "name": "StatusBadge",
+        "description": "Color-coded badge for order status (New=Blue, Printing=Orange, Done=Green)."
+      }
+    ],
+    "path_structure": {
+      "ui": "/app/frontend/src/components/ui",
+      "features": "/app/frontend/src/components/features",
+      "layout": "/app/frontend/src/components/layout"
+    }
+  },
+  "motion": {
+    "transitions": {
+      "default": "transition-all duration-300 ease-in-out",
+      "hover": "hover:-translate-y-1 hover:shadow-lg"
+    },
+    "animations": {
+      "fade_in": "animate-in fade-in duration-500",
+      "slide_up": "animate-in slide-in-from-bottom-4 duration-500",
+      "pulse": "animate-pulse"
+    }
+  },
+  "accessibility": {
+    "contrast": "Ensure text is WCAG AA compliant. Use slate-600/slate-300 for body text.",
+    "interactive": "All interactive elements must have visible focus rings (ring-2 ring-accent-500 ring-offset-2).",
+    "labels": "All inputs must have associated labels or aria-labels.",
+    "testing": "All critical elements must include data-testid attributes."
+  },
+  "image_urls": {
+    "hero_abstract": "https://images.pexels.com/photos/33866372/pexels-photo-33866372.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "feature_detail": "https://images.pexels.com/photos/29986994/pexels-photo-29986994.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "placeholder_engineer": "https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&q=80",
+    "placeholder_printer": "https://images.unsplash.com/photo-1631541909061-71e349d1f203?auto=format&fit=crop&q=80"
+  },
+  "instructions_to_main_agent": [
+    "IMPLEMENTATION: Use the existing React structure in /app/frontend/src. Do not force Next.js unless you plan to restructure the entire app directory. Guidelines are compatible with standard React.",
+    "EXTENSION: Use .js or .jsx extensions for all React components as per environment constraints.",
+    "ROUTING: If using standard React, ensure react-router-dom is used for navigation.",
+    "STATE: Use Context API or Zustand for managing the Quote Flow state across steps.",
+    "BACKEND: Ensure the backend (FastAPI/Python or Node/Supabase) endpoints align with the frontend form data structure.",
+    "TESTING: Add data-testid to every input, button, and card in the quote flow.",
+    "THEME: Implement a theme toggle (Light/Dark) but default to Light for the public site and Dark for the Admin dashboard.",
+    "VALIDATION: Use Zod for all form validation (file size, types, required fields)."
+  ],
+  "universal_guidelines": [
+    "Do not use generic gradients; use subtle noise or mesh gradients.",
+    "Avoid 'Inter' for headings; strictly use 'Manrope'.",
+    "Inputs should have a height of 3rem (h-12) for better touch targets.",
+    "Buttons should be prominent: h-12 px-6 font-semibold.",
+    "Never use pure black (#000000); use slate-950 (#020617).",
+    "Admin dashboard tables should be dense (p-2) but legible."
+  ]
+}
