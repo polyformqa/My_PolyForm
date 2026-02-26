@@ -26,26 +26,43 @@ const materialDetails = [
     name: "PLA",
     description: "Best for prototypes and concept models. Easy to print, clean surface finish, and budget-friendly.",
     practicalUse: "Visual prototypes, display parts, fit checks",
+    isEngineering: false,
   },
   {
     name: "ASA",
     description: "UV and weather resistant material for outdoor or high-heat exposure compared with PLA.",
     practicalUse: "Outdoor covers, enclosures, automotive trims",
+    isEngineering: false,
   },
   {
     name: "PC",
     description: "Tough engineering plastic with high impact resistance and better thermal performance.",
     practicalUse: "Functional parts, tooling aids, stronger fixtures",
-  },
-  {
-    name: "PA12-CF",
-    description: "Carbon-fiber reinforced nylon for lightweight, rigid, high-strength functional components.",
-    practicalUse: "Brackets, robotics parts, load-bearing components",
+    isEngineering: false,
   },
   {
     name: "TPU",
     description: "Flexible rubber-like material for parts that need elasticity, grip, or vibration damping.",
     practicalUse: "Gaskets, seals, soft grips, protective bumpers",
+    isEngineering: true,
+  },
+  {
+    name: "PA12-CF",
+    description: "Carbon-fiber reinforced nylon for lightweight, rigid, high-strength functional components.",
+    practicalUse: "Brackets, robotics parts, load-bearing components",
+    isEngineering: true,
+  },
+  {
+    name: "PPS-CF",
+    description: "High-performance carbon-fiber reinforced PPS with exceptional chemical and heat resistance.",
+    practicalUse: "Chemical-resistant parts, high-temp applications, aerospace components",
+    isEngineering: true,
+  },
+  {
+    name: "PPA-CF",
+    description: "Carbon-fiber reinforced PPA offering superior strength, stiffness, and thermal stability.",
+    practicalUse: "Structural components, automotive parts, industrial tooling",
+    isEngineering: true,
   },
 ];
 
