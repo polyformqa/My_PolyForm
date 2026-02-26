@@ -55,9 +55,6 @@ export const SiteHeader = () => {
           >
             Contact
           </a>
-          <Link to="/admin/login" className="text-sm font-semibold text-slate-700 hover:text-slate-900" data-testid="nav-admin-link">
-            Admin
-          </Link>
         </nav>
 
         <a href={isHome ? "#quote" : "/#quote"} data-testid="nav-get-quote-link">
