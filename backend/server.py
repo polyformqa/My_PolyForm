@@ -592,7 +592,7 @@ async def submit_order(
         "order_short_code": order_short_code,
         "created_at": now_iso(),
         "status": "NEW",
-        "customer_email": str(customerEmail),
+        "customer_email": customerEmail.strip() if customerEmail else "",
         "customer_whatsapp": customerWhatsapp,
         "quantity": quantity,
         "material": material,
