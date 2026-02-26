@@ -1,81 +1,83 @@
 # PRD — POLYFORM (Qatar 3D Printing Service)
 
 ## Original Problem Statement
-Build a production-ready, premium website + backend app for POLYFORM with:
+Build a production-ready website + backend app for POLYFORM with:
 - Public marketing pages
-- Professional multi-step quote flow (STL/3MF upload + options + contact details + review)
-- Real backend storage/database
-- Admin dashboard for secure order management, filtering, status updates, signed file download, and CSV export
-- Inventory toggles that immediately affect quote form
-- Email notifications on new submission
-- Security (file validation, private storage, rate limiting/basic bot protection)
+- Multi-step quote flow for STL/3MF
+- Cloud-stored uploads + structured order metadata
+- Admin dashboard with secure management workflows
+
+## User Follow-up Requirements Implemented
+1. Get Quote should stay on Home and scroll to quote section.
+2. Remove hero red image.
+3. Uploaded model must be viewable.
+4. Read file volume before submit and estimate price.
+5. Pricing formula:
+   - Handling: 15 QAR
+   - Setup: 15 QAR (PLA/ASA), 40 QAR (others)
+   - Material rates: PLA 80/kg, ASA 100/kg, others 120/kg
+   - Add 50% margin to total
+   - Densities used (user approved): PLA 1.24, ASA 1.07, PC 1.20, PA12-CF 1.10, TPU 1.21 g/cm³
 
 ## Architecture Decisions
-- **Frontend:** React + React Router + Tailwind + shadcn-style UI components, mobile-first premium theme (navy/white/orange).
-- **Backend:** FastAPI REST API.
-- **Data/Auth/Storage:** Supabase (Postgres + Auth + private Storage signed URLs).
-- **Email:** Resend integration.
-- **Security controls:**
-  - File extension + size validation
-  - In-memory rate limit on quote submit
-  - Honeypot field for basic bot protection
-  - Admin bearer token checks via Supabase user lookup
-- **Schema delivery:** SQL migration file for Supabase at `/app/backend/sql/supabase_schema.sql`.
+- Frontend: React + React Router + Tailwind + shadcn-style components
+- Backend: FastAPI
+- DB/Auth/Storage: Supabase (private bucket + signed URLs)
+- Email: Resend
+- 3D analysis: `trimesh` on backend
+- 3D preview: `three.js` in browser (STL/3MF)
 
 ## What’s Implemented
-1. **Public site pages**
-   - Home: Hero, About, How it works, Materials, FAQ, Contact
-   - Terms page
-   - Privacy page
-2. **Quote flow**
-   - 7-step flow with progress indicator
-   - File upload zone (.STL/.3MF)
-   - Quantity/material/infill/color/details/review
-   - Live order summary card
-   - Confirmation with order short code and optional WhatsApp click-to-chat link
-3. **Backend APIs**
-   - Public inventory fetch
-   - Public quote submission with multipart upload
-   - Admin login + me
-   - Orders list/detail/update
-   - Signed file URL endpoint
-   - CSV export endpoint
-   - Inventory toggle endpoints
-   - Health endpoint
-4. **Admin dashboard**
-   - Admin login page
-   - Dashboard with filters/search/date range
-   - Orders table + pagination
-   - Inventory toggles (materials/colors)
-   - Order detail page: status updates, quote price, internal notes, download file
-5. **Reliability improvements**
-   - Missing Supabase config now returns sanitized `503 Service temporarily unavailable` (no env-name leakage)
-   - Admin login includes visible inline error message
-6. **Docs & setup**
-   - README fully updated with setup/env/API details
-   - Supabase schema SQL added
+### Public UX
+- Home page contains embedded quote flow (`#quote`) and all Get Quote CTAs scroll to it
+- Hero red image removed
+- Existing About/How it works/Materials/FAQ/Contact kept
+
+### Quote Flow Enhancements
+- 7-step flow retained
+- File upload now triggers backend geometry analysis endpoint (`/api/public/analyze-model`)
+- In-browser 3D model preview rendered after upload
+- Live summary now shows:
+  - dimensions
+  - volume
+  - estimated weight
+  - estimated price
+- Pre-submit pricing shown and updated from selected material/infill/quantity
+
+### Backend Enhancements
+- Added STL/3MF mesh analysis with dimensions + computed volume
+- Added pricing calculation utility implementing requested formula
+- Added analysis endpoint for pre-submit estimates
+- On submit, backend recomputes analysis/pricing and stores:
+  - computed_dimensions_x/y/z
+  - computed_volume
+  - estimated_weight_g
+  - estimated_price_qar
+- CSV export now includes estimated price/weight/volume columns
+
+### Schema / Docs
+- Updated Supabase SQL schema to include `estimated_price_qar`
+- README updated for embedded quote flow, model analysis endpoint, and pricing formula
 
 ## Prioritized Backlog
-### P0 (Must do next)
-- Add real Supabase credentials and create private bucket in project
-- Run SQL schema in Supabase and seed/create admin auth user
-- Add real Resend key + sender and verify transactional email delivery
-- Execute full E2E happy-path tests for submit quote → admin processing
+### P0
+- Add real Supabase credentials and run schema migration in Supabase SQL editor
+- Create/verify private storage bucket and admin auth account
+- Add real Resend credentials and validate email deliveries
+- Full live E2E test (submit + admin processing + signed download)
 
-### P1 (High value)
-- Compute STL/3MF dimensions/volume/estimated weight server-side
-- Add stronger rate-limit backend store (Redis) for production scaling
-- Add optional CAPTCHA/Turnstile toggle for higher bot protection
-- Add audit log trail for admin status/price changes
+### P1
+- Improve 3MF parsing robustness for very complex/multi-object files
+- Add optional cache for repeated model analysis (same file hash)
+- Better UX when inventory endpoint is unavailable (service status hint)
 
-### P2 (Enhancements)
-- Admin analytics KPIs (conversion, lead time, material demand)
-- Bulk status updates and batch exports
-- File preview support for selected model formats
-- Multi-admin role levels and permission matrix
+### P2
+- Admin analytics (conversion, material usage, lead time)
+- Geometry-based auto quote tiers by print profile
+- Multi-role admin permissions and audit trail
 
 ## Next Tasks
-1. Wire real Supabase + Resend env values.
-2. Run Supabase SQL migration and create admin user.
-3. Validate full production flow with real submit + signed download + email notifications.
-4. Add model geometry analysis pipeline for automated dimension/weight estimates.
+1. Plug in Supabase/Resend production credentials.
+2. Run `/app/backend/sql/supabase_schema.sql` in Supabase.
+3. Validate full happy path from Home quote submit to Admin dashboard actions.
+4. Add advanced geometry validation + pricing tolerance controls.
