@@ -10,14 +10,12 @@ import { api } from "@/lib/api";
 
 const SettingsCard = ({ settings, onSave }) => {
   const [handlingFee, setHandlingFee] = useState(settings?.handlingFee || 15);
-  const [shippingFee, setShippingFee] = useState(settings?.shippingFee || 0);
   const [marginMultiplier, setMarginMultiplier] = useState(settings?.marginMultiplier || 1.5);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (settings) {
       setHandlingFee(settings.handlingFee);
-      setShippingFee(settings.shippingFee || 0);
       setMarginMultiplier(settings.marginMultiplier);
     }
   }, [settings]);
@@ -27,7 +25,6 @@ const SettingsCard = ({ settings, onSave }) => {
     try {
       await onSave({ 
         handlingFee: Number(handlingFee), 
-        shippingFee: Number(shippingFee),
         marginMultiplier: Number(marginMultiplier) 
       });
       toast.success("Settings saved");
@@ -57,18 +54,6 @@ const SettingsCard = ({ settings, onSave }) => {
               onChange={(e) => setHandlingFee(e.target.value)}
               className="h-10 border-slate-700 bg-slate-950 text-slate-100"
               data-testid="settings-handling-fee-input"
-            />
-          </div>
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-slate-300">Shipping Fee (QAR)</label>
-            <Input
-              type="number"
-              min={0}
-              step={0.5}
-              value={shippingFee}
-              onChange={(e) => setShippingFee(e.target.value)}
-              className="h-10 border-slate-700 bg-slate-950 text-slate-100"
-              data-testid="settings-shipping-fee-input"
             />
           </div>
           <div className="space-y-2">
