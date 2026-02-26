@@ -43,6 +43,14 @@ function App() {
               </ProtectedAdminRoute>
             }
           />
+          <Route
+            path="/admin/materials"
+            element={
+              <ProtectedAdminRoute>
+                <AdminMaterialsPage />
+              </ProtectedAdminRoute>
+            }
+          />
         </Routes>
       </BrowserRouter>
       <Toaster position="top-right" richColors />
