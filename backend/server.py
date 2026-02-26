@@ -46,11 +46,11 @@ ORDER_STATUSES = [
 
 # Default materials with pricing
 DEFAULT_MATERIALS = [
-    {"name": "PLA", "density": 1.24, "price_per_kg": 80.0, "setup_fee": 15.0, "available": True},
-    {"name": "ASA", "density": 1.07, "price_per_kg": 100.0, "setup_fee": 15.0, "available": True},
-    {"name": "PC", "density": 1.20, "price_per_kg": 120.0, "setup_fee": 40.0, "available": True},
-    {"name": "PA12-CF", "density": 1.10, "price_per_kg": 120.0, "setup_fee": 40.0, "available": True},
-    {"name": "TPU", "density": 1.21, "price_per_kg": 120.0, "setup_fee": 40.0, "available": True},
+    {"name": "PLA", "density": 1.24, "price_per_kg": 80.0, "setup_fee": 15.0, "available": True, "description": "Best for prototypes and concept models. Easy to print with clean surface finish.", "best_for": "Visual prototypes, display parts, fit checks"},
+    {"name": "ASA", "density": 1.07, "price_per_kg": 100.0, "setup_fee": 15.0, "available": True, "description": "UV and weather resistant for outdoor or high-heat exposure.", "best_for": "Outdoor covers, enclosures, automotive trims"},
+    {"name": "PC", "density": 1.20, "price_per_kg": 120.0, "setup_fee": 40.0, "available": True, "description": "Tough engineering plastic with high impact and thermal resistance.", "best_for": "Functional parts, tooling aids, fixtures"},
+    {"name": "PA12-CF", "density": 1.10, "price_per_kg": 120.0, "setup_fee": 40.0, "available": True, "description": "Carbon-fiber reinforced nylon for lightweight, high-strength parts.", "best_for": "Brackets, robotics, load-bearing components"},
+    {"name": "TPU", "density": 1.21, "price_per_kg": 120.0, "setup_fee": 40.0, "available": True, "description": "Flexible rubber-like material for elastic parts.", "best_for": "Gaskets, seals, grips, bumpers"},
 ]
 
 # Default colors per material
