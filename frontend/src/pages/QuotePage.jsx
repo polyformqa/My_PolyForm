@@ -507,8 +507,11 @@ export const QuotePage = ({ embedded = false }) => {
           <div className="flex flex-wrap gap-3" data-testid="quote-color-grid">
             {availableColors.map((item) => {
               const selected = values.color === item.name;
-              const colorClass = colorClassMap[item.name] || "bg-slate-200";
               const isOther = item.name === "Other/Not sure";
+              const colorStyle = getColorStyle(item.name);
+              const isLightColor = ["White", "Clear", "Beige", "Silver", "Yellow", "Gold"].some(
+                (c) => item.name.toLowerCase() === c.toLowerCase()
+              );
               return (
                 <button
                   key={item.name}
@@ -518,14 +521,13 @@ export const QuotePage = ({ embedded = false }) => {
                   className={cn(
                     "flex h-11 min-w-[100px] items-center justify-center rounded-full border px-4 text-xs font-semibold transition-all",
                     selected ? "ring-2 ring-[#F5A623] ring-offset-2" : "",
-                    !isOther && colorClass,
+                    !isOther && colorStyle.className,
                     isOther && "bg-slate-100 text-slate-600",
-                    item.name === "White" && "text-slate-700",
-                    item.name === "Black" && "text-white",
-                    item.name === "Clear" && "text-slate-600",
-                    !["White", "Black", "Clear", "Other/Not sure"].includes(item.name) && "text-white",
+                    isLightColor ? "text-slate-700" : "text-white",
+                    isOther && "text-slate-600",
                     !item.available && "cursor-not-allowed opacity-45",
                   )}
+                  style={colorStyle.style}
                   data-testid={`quote-color-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
                 >
                   {item.name}
