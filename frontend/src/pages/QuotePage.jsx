@@ -644,26 +644,33 @@ export const QuotePage = ({ embedded = false }) => {
             ) : null}
 
             {analysis?.computedVolume ? (
-              <div className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-3" data-testid="quote-analysis-metrics-card">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Volume</p>
-                  <p className="text-lg font-bold text-slate-900" data-testid="quote-analysis-volume-value">
-                    {round2(analysis.computedVolume)} cm³
+              <>
+                <div className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-3" data-testid="quote-analysis-metrics-card">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Estimated Volume</p>
+                    <p className="text-lg font-bold text-slate-900" data-testid="quote-analysis-volume-value">
+                      {round2(analysis.computedVolume)} cm³
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Dimensions</p>
+                    <p className="text-sm font-semibold text-slate-900" data-testid="quote-analysis-dimensions-value">
+                      {analysis.computedDimensionsX} × {analysis.computedDimensionsY} × {analysis.computedDimensionsZ} mm
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Estimated Price</p>
+                    <p className="text-lg font-bold text-[#F5A623]" data-testid="quote-analysis-estimate-value">
+                      {liveEstimate?.estimatedPriceQAR ? `${liveEstimate.estimatedPriceQAR} QAR` : "—"}
+                    </p>
+                  </div>
+                </div>
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3" data-testid="quote-estimate-disclaimer">
+                  <p className="text-xs text-amber-700">
+                    <strong>Note:</strong> This is an automated estimate based on your 3D model. The final price may vary depending on model complexity and print requirements. You will receive a formal quotation from our team after review.
                   </p>
                 </div>
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Dimensions</p>
-                  <p className="text-sm font-semibold text-slate-900" data-testid="quote-analysis-dimensions-value">
-                    {analysis.computedDimensionsX} × {analysis.computedDimensionsY} × {analysis.computedDimensionsZ} mm
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Live Estimate</p>
-                  <p className="text-lg font-bold text-[#F5A623]" data-testid="quote-analysis-estimate-value">
-                    {liveEstimate?.estimatedPriceQAR ? `${liveEstimate.estimatedPriceQAR} QAR` : "—"}
-                  </p>
-                </div>
-              </div>
+              </>
             ) : null}
           </div>
 
