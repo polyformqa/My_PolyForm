@@ -101,8 +101,9 @@ const estimateFromVolume = ({ volumeCm3, material, infillPercent, quantity, mate
   const handlingFeeQAR = config.handlingFee || 15;
   const setupFeeQAR = config.setup;
   const marginMultiplier = config.marginMultiplier || 1.5;
-  const subtotalQAR = handlingFeeQAR + setupFeeQAR + materialCostQAR;
-  const estimatedPriceQAR = subtotalQAR * marginMultiplier;
+  // Margin applies only to material cost, not to handling/setup fees
+  const materialCostWithMarginQAR = materialCostQAR * marginMultiplier;
+  const estimatedPriceQAR = handlingFeeQAR + setupFeeQAR + materialCostWithMarginQAR;
 
   return {
     estimatedWeightG: Number(estimatedWeightG.toFixed(3)),
