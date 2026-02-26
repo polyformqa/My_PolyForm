@@ -12,6 +12,7 @@ from typing import Any, Dict, List, Optional
 
 import bcrypt
 import jwt
+import resend
 from dotenv import load_dotenv
 from fastapi import APIRouter, Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
