@@ -507,6 +507,21 @@ async def public_inventory():
     return inventory
 
 
+@api_router.get("/public/settings")
+async def public_settings():
+    """Get global pricing settings for public quote estimation"""
+    database = await get_database()
+    settings = await database.settings.find_one({"key": "global"}, {"_id": 0})
+    if not settings:
+        settings = DEFAULT_SETTINGS
+    return {
+        "handlingFee": settings.get("handling_fee", 15.0),
+        "shippingFee": settings.get("shipping_fee", 0.0),
+        "marginMultiplier": settings.get("margin_multiplier", 1.5),
+    }
+
+
+
 @api_router.post("/public/analyze-model")
 async def analyze_model(
     file: UploadFile = File(...),
