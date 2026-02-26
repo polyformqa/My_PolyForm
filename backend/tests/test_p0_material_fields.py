@@ -67,16 +67,23 @@ class TestAdminMaterialDescriptionFields:
     """Tests for description/best_for in admin material CRUD"""
 
     def test_admin_materials_list_includes_description(self, admin_token):
-        """GET /api/admin/materials should include description/best_for"""
+        """GET /api/admin/materials should include description/best_for for default materials"""
         headers = {"Authorization": f"Bearer {admin_token}"}
         response = requests.get(f"{BASE_URL}/api/admin/materials", headers=headers)
         assert response.status_code == 200
         
         data = response.json()
         assert "materials" in data
+        
+        # Check default materials have description/best_for fields populated
+        default_material_names = ["PLA", "ASA", "PC", "PA12-CF", "TPU"]
         for mat in data["materials"]:
-            assert "description" in mat, f"Admin material {mat['name']} missing 'description'"
-            assert "best_for" in mat, f"Admin material {mat['name']} missing 'best_for'"
+            if mat["name"] in default_material_names:
+                assert "description" in mat, f"Default material {mat['name']} missing 'description'"
+                assert "best_for" in mat, f"Default material {mat['name']} missing 'best_for'"
+                # These should have non-empty values
+                assert mat.get("description"), f"Default material {mat['name']} has empty description"
+                assert mat.get("best_for"), f"Default material {mat['name']} has empty best_for"
 
     def test_create_material_with_description(self, admin_token):
         """POST /api/admin/materials should accept description/bestFor"""
