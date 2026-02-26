@@ -111,12 +111,12 @@ export const AdminOrderDetailPage = () => {
 
       <main className="mx-auto grid max-w-6xl gap-5 px-4 py-6 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
         <Card className="rounded-2xl border-slate-800 bg-slate-900/80">
-          <CardHeader>
-            <CardTitle className="text-xl font-bold text-white" data-testid="admin-order-overview-title">
+          <CardHeader className="px-4 pb-3 pt-5 sm:px-6">
+            <CardTitle className="text-lg font-bold text-white sm:text-xl" data-testid="admin-order-overview-title">
               Order Overview
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4 text-sm">
+          <CardContent className="space-y-3 px-4 text-sm sm:space-y-4 sm:px-6">
             {[
               ["Status", <StatusPill status={order.status} key="status" />],
               ["Created", displayDate(order.createdAt)],
@@ -133,9 +133,9 @@ export const AdminOrderDetailPage = () => {
               ["Estimated Weight", order.estimatedWeightG ? `${order.estimatedWeightG} g` : "—"],
               ["Customer Notes", order.notes || "—"],
             ].map(([label, value]) => (
-              <div className="flex items-start justify-between gap-6 border-b border-slate-800 pb-3" key={label} data-testid={`admin-order-overview-${String(label).toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
-                <dt className="text-slate-400">{label}</dt>
-                <dd className="text-right font-medium text-slate-100">{value}</dd>
+              <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-2 sm:gap-6 sm:pb-3" key={label} data-testid={`admin-order-overview-${String(label).toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
+                <dt className="shrink-0 text-xs text-slate-400 sm:text-sm">{label}</dt>
+                <dd className="min-w-0 break-words text-right text-xs font-medium text-slate-100 sm:text-sm">{value}</dd>
               </div>
             ))}
 
