@@ -250,12 +250,17 @@ export const QuotePage = ({ embedded = false }) => {
   const analyzeFile = async (targetFile, payload) => {
     try {
       setAnalyzing(true);
+      setUploadProgress(0);
       const formData = new FormData();
       formData.append("file", targetFile);
       formData.append("quantity", String(payload.quantity));
       formData.append("material", payload.material);
       formData.append("infillPercent", String(payload.infillPercent));
-      const response = await api.analyzeModel(formData);
+      const response = await api.analyzeModel(formData, (progressEvent) => {
+        if (progressEvent.total) {
+          setUploadProgress(Math.round((progressEvent.loaded * 100) / progressEvent.total));
+        }
+      });
       setAnalysis(response);
     } catch (error) {
       setAnalysis(null);
@@ -266,6 +271,7 @@ export const QuotePage = ({ embedded = false }) => {
       }
     } finally {
       setAnalyzing(false);
+      setUploadProgress(0);
     }
   };
 
