@@ -511,13 +511,24 @@ async def analyze_model(
 ):
     extension = file.filename.split(".")[-1].lower() if file.filename and "." in file.filename else ""
     if extension not in ALLOWED_FILE_EXTENSIONS:
-        raise HTTPException(status_code=400, detail="Only .STL and .3MF files are allowed")
+        raise HTTPException(status_code=400, detail="Only .STL, .3MF, .OBJ, and .STEP files are allowed")
 
     file_bytes = await file.read()
     max_size_mb = int(os.environ.get("MAX_UPLOAD_MB", "75"))
     max_bytes = max_size_mb * 1024 * 1024
     if len(file_bytes) > max_bytes:
         raise HTTPException(status_code=400, detail=f"File exceeds {max_size_mb}MB limit")
+
+    # STEP/STP files cannot be analyzed by trimesh
+    if extension in {"step", "stp"}:
+        return {
+            "fileName": file.filename,
+            "analysisSupported": False,
+            "computedDimensionsX": 0,
+            "computedDimensionsY": 0,
+            "computedDimensionsZ": 0,
+            "computedVolume": 0,
+        }
 
     analysis = analyze_mesh(file_bytes, extension)
     pricing = await estimate_pricing(
