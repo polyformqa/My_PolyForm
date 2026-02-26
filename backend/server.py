@@ -342,6 +342,13 @@ async def ensure_default_materials():
                 "updated_at": now_iso(),
             })
         print("Seeded default materials with colors")
+    else:
+        # Backfill description/best_for for existing materials that lack them
+        for mat in DEFAULT_MATERIALS:
+            await database.materials.update_one(
+                {"name": mat["name"], "$or": [{"description": {"$exists": False}}, {"description": ""}]},
+                {"$set": {"description": mat["description"], "best_for": mat["best_for"], "updated_at": now_iso()}}
+            )
 
 
 async def fetch_inventory() -> Dict[str, Any]:
