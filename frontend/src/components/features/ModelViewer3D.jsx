@@ -8,8 +8,12 @@ const colorMap = {
   Black: "#020617",
   Red: "#ef4444",
   Blue: "#3b82f6",
-  Orange: "#f97316",
+  Orange: "#F5A623",
   Pink: "#ec4899",
+  Green: "#22c55e",
+  Yellow: "#eab308",
+  Gray: "#6b7280",
+  Clear: "#e2e8f0",
   "Other/Not sure": "#0f172a",
 };
 
