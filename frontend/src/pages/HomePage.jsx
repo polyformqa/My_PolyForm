@@ -166,13 +166,20 @@ export const HomePage = () => {
           </div>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {materialDetails.map((material) => (
-              <Card key={material.name} className="rounded-2xl border-slate-200">
+              <Card key={material.name} className={`rounded-2xl ${material.isEngineering ? "border-2 border-[#F5A623]/50" : "border-slate-200"}`}>
                 <CardContent className="space-y-3 p-5">
-                  <div className="flex items-center gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-[#F5A623]" />
-                    <span className="font-semibold text-slate-800" data-testid={`home-material-${material.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
-                      {material.name}
-                    </span>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <CheckCircle2 className="h-5 w-5 text-[#F5A623]" />
+                      <span className="font-semibold text-slate-800" data-testid={`home-material-${material.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
+                        {material.name}
+                      </span>
+                    </div>
+                    {material.isEngineering && (
+                      <span className="text-xs font-medium text-[#F5A623] bg-[#F5A623]/10 px-2 py-1 rounded-full">
+                        Engineering Grade
+                      </span>
+                    )}
                   </div>
                   <p className="text-sm leading-relaxed text-slate-600" data-testid={`home-material-description-${material.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
                     {material.description}
