@@ -162,9 +162,32 @@ export const ModelViewer3D = ({ file, selectedColor = "Other/Not sure" }) => {
           return;
         }
 
-        setError("Preview is available only for STL and 3MF files.");
+        if (extension === "obj") {
+          const { OBJLoader } = await import("three/examples/jsm/loaders/OBJLoader.js");
+          const loader = new OBJLoader();
+          const text = new TextDecoder().decode(buffer);
+          const object = loader.parse(text);
+          object.traverse((child) => {
+            if (child.isMesh) {
+              child.material = new THREE.MeshStandardMaterial({
+                color: materialColor,
+                metalness: 0.25,
+                roughness: 0.5,
+              });
+            }
+          });
+          addObject(object);
+          return;
+        }
+
+        if (extension === "step" || extension === "stp") {
+          setError("3D preview is not available for STEP files. Your file has been accepted for quoting.");
+          return;
+        }
+
+        setError("Preview is available for STL, 3MF, and OBJ files.");
       } catch {
-        setError("Could not render this model preview. Please verify the file is a valid STL/3MF.");
+        setError("Could not render this model preview.");
       }
     };
 
