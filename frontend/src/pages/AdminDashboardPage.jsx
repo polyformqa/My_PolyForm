@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { AdminInventoryPanel } from "@/components/features/AdminInventoryPanel";
+import { Settings } from "lucide-react";
 import { AdminOrderFilters } from "@/components/features/AdminOrderFilters";
 import { AdminOrdersTable } from "@/components/features/AdminOrdersTable";
 import { Button } from "@/components/ui/button";
@@ -16,11 +16,50 @@ const defaultFilters = {
   search: "",
 };
 
+const QuickStatsPanel = ({ inventory }) => {
+  const materials = inventory?.materials || [];
+  const activeMaterials = materials.filter((m) => m.available).length;
+  const totalColors = materials.reduce((acc, m) => acc + (m.colors?.filter((c) => c.available)?.length || 0), 0);
+
+  return (
+    <div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+      <h3 className="text-sm font-bold uppercase tracking-[0.16em] text-slate-300">
+        Inventory Summary
+      </h3>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="rounded-xl border border-slate-700 bg-slate-950 p-3 text-center">
+          <p className="text-2xl font-bold text-orange-400">{activeMaterials}</p>
+          <p className="text-xs text-slate-400">Active Materials</p>
+        </div>
+        <div className="rounded-xl border border-slate-700 bg-slate-950 p-3 text-center">
+          <p className="text-2xl font-bold text-orange-400">{totalColors}</p>
+          <p className="text-xs text-slate-400">Color Options</p>
+        </div>
+      </div>
+      <div className="space-y-2">
+        {materials.slice(0, 5).map((mat) => (
+          <div
+            key={mat.name}
+            className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-950 px-3 py-2"
+          >
+            <span className={`text-sm font-medium ${mat.available ? "text-slate-200" : "text-slate-500 line-through"}`}>
+              {mat.name}
+            </span>
+            <span className="text-xs text-slate-400">
+              {mat.price_per_kg} QAR/kg
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 export const AdminDashboardPage = () => {
   const navigate = useNavigate();
   const [filters, setFilters] = useState(defaultFilters);
   const [orders, setOrders] = useState([]);
-  const [inventory, setInventory] = useState({ materials: [], colors: [] });
+  const [inventory, setInventory] = useState({ materials: [] });
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -48,7 +87,7 @@ export const AdminDashboardPage = () => {
       const data = await api.getAdminInventory();
       setInventory(data);
     } catch {
-      toast.error("Failed to load inventory");
+      // Silently fail for inventory
     }
   };
 
@@ -94,6 +133,15 @@ export const AdminDashboardPage = () => {
             </h1>
           </div>
           <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              className="h-10 rounded-full border-slate-700 bg-slate-900 text-slate-100"
+              onClick={() => navigate("/admin/materials")}
+              data-testid="admin-materials-button"
+            >
+              <Settings className="mr-2 h-4 w-4" />
+              Materials & Pricing
+            </Button>
             <p className="text-sm text-slate-300" data-testid="admin-dashboard-user-email">
               {localStorage.getItem("polyform_admin_email") || "Admin"}
             </p>
@@ -165,27 +213,7 @@ export const AdminDashboardPage = () => {
         </section>
 
         <aside>
-          <AdminInventoryPanel
-            inventory={inventory}
-            onMaterialToggle={async (name, value) => {
-              try {
-                await api.toggleMaterial(name, value);
-                await loadInventory();
-                toast.success(`${name} updated`);
-              } catch {
-                toast.error("Material toggle failed");
-              }
-            }}
-            onColorToggle={async (name, value) => {
-              try {
-                await api.toggleColor(name, value);
-                await loadInventory();
-                toast.success(`${name} updated`);
-              } catch {
-                toast.error("Color toggle failed");
-              }
-            }}
-          />
+          <QuickStatsPanel inventory={inventory} />
         </aside>
       </main>
     </div>
