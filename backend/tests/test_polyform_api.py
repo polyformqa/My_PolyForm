@@ -33,11 +33,11 @@ def test_api_root(api_base_url):
 
 def test_public_inventory_missing_supabase_credentials_fails_safely(api_base_url):
     response = requests.get(f"{api_base_url}/public/inventory", timeout=20)
-    assert response.status_code == 500
+    assert response.status_code == 503
 
     data = response.json()
     assert "detail" in data
-    assert "Missing required environment variable" in data["detail"]
+    assert data["detail"] == "Service temporarily unavailable."
 
 
 def test_admin_login_missing_supabase_credentials_fails_safely(api_base_url):
