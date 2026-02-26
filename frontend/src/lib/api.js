@@ -20,6 +20,7 @@ adminApi.interceptors.request.use((config) => {
 });
 
 export const api = {
+  // Public APIs
   getInventory: async () => {
     const { data } = await publicApi.get("/public/inventory");
     return data;
@@ -39,6 +40,7 @@ export const api = {
     return data;
   },
 
+  // Admin Auth
   adminLogin: async (payload) => {
     const { data } = await publicApi.post("/admin/login", payload);
     return data;
@@ -49,6 +51,7 @@ export const api = {
     return data;
   },
 
+  // Admin Orders
   listOrders: async (params) => {
     const { data } = await adminApi.get("/admin/orders", { params });
     return data;
@@ -77,22 +80,64 @@ export const api = {
     return response.data;
   },
 
+  // Admin Inventory (full)
   getAdminInventory: async () => {
     const { data } = await adminApi.get("/admin/inventory");
     return data;
   },
 
-  toggleMaterial: async (materialName, available) => {
-    const { data } = await adminApi.patch(`/admin/inventory/materials/${encodeURIComponent(materialName)}`, {
-      available,
+  // Admin Settings
+  getSettings: async () => {
+    const { data } = await adminApi.get("/admin/settings");
+    return data;
+  },
+
+  updateSettings: async (payload) => {
+    const { data } = await adminApi.patch("/admin/settings", payload);
+    return data;
+  },
+
+  // Admin Materials
+  listMaterials: async () => {
+    const { data } = await adminApi.get("/admin/materials");
+    return data;
+  },
+
+  createMaterial: async (payload) => {
+    const { data } = await adminApi.post("/admin/materials", payload);
+    return data;
+  },
+
+  updateMaterial: async (materialName, payload) => {
+    const { data } = await adminApi.patch(`/admin/materials/${encodeURIComponent(materialName)}`, payload);
+    return data;
+  },
+
+  deleteMaterial: async (materialName) => {
+    const { data } = await adminApi.delete(`/admin/materials/${encodeURIComponent(materialName)}`);
+    return data;
+  },
+
+  // Admin Material Colors
+  addColorToMaterial: async (materialName, colorName) => {
+    const { data } = await adminApi.post(`/admin/materials/${encodeURIComponent(materialName)}/colors`, {
+      name: colorName,
     });
     return data;
   },
 
-  toggleColor: async (colorName, available) => {
-    const { data } = await adminApi.patch(`/admin/inventory/colors/${encodeURIComponent(colorName)}`, {
-      available,
-    });
+  toggleMaterialColor: async (materialName, colorName, available) => {
+    const { data } = await adminApi.patch(
+      `/admin/materials/${encodeURIComponent(materialName)}/colors/${encodeURIComponent(colorName)}`,
+      { available }
+    );
+    return data;
+  },
+
+  removeColorFromMaterial: async (materialName, colorName) => {
+    const { data } = await adminApi.delete(
+      `/admin/materials/${encodeURIComponent(materialName)}/colors/${encodeURIComponent(colorName)}`
+    );
     return data;
   },
 };
