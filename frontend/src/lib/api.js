@@ -140,4 +140,27 @@ export const api = {
     );
     return data;
   },
+
+  // Gallery
+  getPublicGallery: async () => {
+    const { data } = await publicApi.get("/public/gallery");
+    return data;
+  },
+
+  getAdminGallery: async () => {
+    const { data } = await adminApi.get("/admin/gallery");
+    return data;
+  },
+
+  uploadGalleryItem: async (formData) => {
+    const { data } = await adminApi.post("/admin/gallery", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return data;
+  },
+
+  deleteGalleryItem: async (itemId) => {
+    const { data } = await adminApi.delete(`/admin/gallery/${itemId}`);
+    return data;
+  },
 };
