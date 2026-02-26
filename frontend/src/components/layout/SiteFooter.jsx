@@ -12,6 +12,9 @@ export const SiteFooter = () => {
           <Link className="font-medium text-slate-700 hover:text-slate-900" to="/privacy" data-testid="footer-privacy-link">
             Privacy
           </Link>
+          <Link className="font-medium text-slate-700 hover:text-slate-900" to="/admin/login" data-testid="footer-admin-link">
+            Admin
+          </Link>
           <a
             className="font-medium text-slate-700 hover:text-slate-900"
             href="mailto:hello@polyform.qa"
