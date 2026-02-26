@@ -395,7 +395,9 @@ export const QuotePage = ({ embedded = false }) => {
           <div className="grid grid-cols-1 gap-3" data-testid="quote-material-grid">
             {sortedMaterials.map((item) => {
               const selected = values.material === item.name;
-              const desc = materialDescriptions[item.name];
+              const fallback = fallbackDescriptions[item.name];
+              const desc = item.description || fallback?.description || "";
+              const bestFor = item.best_for || fallback?.bestFor || "";
               return (
                 <button
                   key={item.name}
@@ -411,22 +413,15 @@ export const QuotePage = ({ embedded = false }) => {
                   )}
                   data-testid={`quote-material-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
                 >
-                  <div className="flex w-full items-center justify-between">
-                    <span className={cn("text-base font-bold", selected ? "text-[#E09000]" : "text-slate-800")}>
-                      {item.name}
-                    </span>
-                    {desc && (
-                      <span className={cn("text-xs font-medium", selected ? "text-[#F5A623]" : "text-slate-500")}>
-                        {desc.short}
-                      </span>
-                    )}
-                  </div>
+                  <span className={cn("text-base font-bold", selected ? "text-[#E09000]" : "text-slate-800")}>
+                    {item.name}
+                  </span>
                   {desc && (
-                    <p className="mt-1 text-xs text-slate-500">{desc.description}</p>
+                    <p className="mt-1 text-xs text-slate-500">{desc}</p>
                   )}
-                  {desc && (
+                  {bestFor && (
                     <p className="mt-1.5 text-xs font-medium text-slate-400">
-                      Best for: {desc.bestFor}
+                      Best for: {bestFor}
                     </p>
                   )}
                   {!item.available && (
