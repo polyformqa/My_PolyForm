@@ -1,4 +1,15 @@
-import { ArrowRight, CheckCircle2, Upload, Send, Printer, MessageCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, Upload, Send, MessageCircle } from "lucide-react";
+
+const Printer3D = ({ className, strokeWidth = 2 }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <rect x="2" y="8" width="20" height="8" rx="2" />
+    <path d="M6 8V3h12v5" />
+    <path d="M6 16v5h12v-5" />
+    <line x1="9" y1="13" x2="15" y2="13" />
+    <line x1="9" y1="11" x2="15" y2="11" />
+    <circle cx="18" cy="12" r="0.5" fill="currentColor" />
+  </svg>
+);
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -73,7 +84,7 @@ const materialDetails = [
 const processSteps = [
   { num: "1", icon: Upload, label: "Upload & Configure", description: "Drop your 3D file and pick material, color & strength" },
   { num: "2", icon: Send, label: "Get a Quote", description: "Receive a price estimate for review" },
-  { num: "3", icon: Printer, label: "We Print & Deliver", description: "Precision-printed and shipped to you" },
+  { num: "3", icon: Printer3D, label: "We Print & Deliver", description: "Precision-printed and shipped to you" },
 ];
 
 // WhatsApp number - replace with actual number
