@@ -239,7 +239,7 @@ export const ModelViewer3D = ({ file, selectedColor = "Other/Not sure" }) => {
           <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
           <p className="text-sm font-semibold text-slate-700">File accepted — preview skipped</p>
           <p className="max-w-xs text-center text-xs text-slate-500">
-            This model is too large for an in-browser preview, but the analysis and quoting will work normally.
+            Your file is too large to render a 3D preview, but don't worry — the analysis and quoting will work just fine.
           </p>
         </div>
       ) : (
