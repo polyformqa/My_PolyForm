@@ -157,8 +157,17 @@ export const AdminDashboardPage = () => {
               <Settings className="mr-1.5 h-4 w-4" />
               Materials
             </Button>
+            <Button
+              variant="outline"
+              className="h-9 flex-1 rounded-full border-slate-700 bg-slate-900 text-sm text-slate-100"
+              onClick={() => navigate("/admin/gallery")}
+              data-testid="admin-gallery-button-mobile"
+            >
+              <ImagePlus className="mr-1.5 h-4 w-4" />
+              Gallery
+            </Button>
           </div>
-          <div className="mt-2 hidden sm:block">
+          <div className="mt-2 hidden gap-2 sm:flex">
             <Button
               variant="outline"
               className="h-10 rounded-full border-slate-700 bg-slate-900 text-slate-100"
@@ -167,6 +176,15 @@ export const AdminDashboardPage = () => {
             >
               <Settings className="mr-2 h-4 w-4" />
               Materials & Pricing
+            </Button>
+            <Button
+              variant="outline"
+              className="h-10 rounded-full border-slate-700 bg-slate-900 text-slate-100"
+              onClick={() => navigate("/admin/gallery")}
+              data-testid="admin-gallery-button"
+            >
+              <ImagePlus className="mr-2 h-4 w-4" />
+              Gallery
             </Button>
           </div>
         </div>
