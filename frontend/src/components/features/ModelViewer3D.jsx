@@ -83,14 +83,21 @@ export const ModelViewer3D = ({ file, selectedColor = "Other/Not sure" }) => {
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
+    controls.minPolarAngle = 0;
+    controls.maxPolarAngle = Math.PI;
+    controls.enablePan = true;
 
     const hemi = new THREE.HemisphereLight(0xffffff, 0xb6c2d1, 1.3);
     const directional = new THREE.DirectionalLight(0xffffff, 1.0);
     directional.position.set(200, 180, 80);
-    scene.add(hemi, directional);
+    const backLight = new THREE.DirectionalLight(0xffffff, 0.4);
+    backLight.position.set(-100, -80, -150);
+    scene.add(hemi, directional, backLight);
 
     const grid = new THREE.GridHelper(280, 14, 0xdbe4f0, 0xe5eaf1);
     grid.position.y = -35;
+    grid.material.transparent = true;
+    grid.material.opacity = 0.3;
     scene.add(grid);
 
     const animate = () => {

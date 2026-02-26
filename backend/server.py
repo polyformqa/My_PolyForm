@@ -70,7 +70,7 @@ DEFAULT_SETTINGS = {
     "infill_base_solid_ratio": 0.22,
 }
 
-ALLOWED_FILE_EXTENSIONS = {"stl", "3mf"}
+ALLOWED_FILE_EXTENSIONS = {"stl", "3mf", "obj", "step", "stp"}
 
 
 class InMemoryRateLimiter:
