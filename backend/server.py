@@ -381,6 +381,7 @@ async def fetch_full_inventory() -> Dict[str, Any]:
         "materials": materials,
         "settings": {
             "handlingFee": settings.get("handling_fee", 15.0),
+            "shippingFee": settings.get("shipping_fee", 0.0),
             "marginMultiplier": settings.get("margin_multiplier", 1.5),
             "infillBaseSolidRatio": settings.get("infill_base_solid_ratio", 0.22),
         }
