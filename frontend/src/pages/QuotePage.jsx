@@ -523,11 +523,10 @@ export const QuotePage = ({ embedded = false }) => {
                     selected ? "ring-2 ring-[#F5A623] ring-offset-2" : "",
                     !isOther && colorStyle.className,
                     isOther && "bg-white border-slate-300 text-slate-600",
-                    isLightColor ? "text-slate-700" : "text-white",
-                    isOther && "text-slate-600",
+                    !isOther && (isLightColor ? "text-slate-700" : "text-white"),
                     !item.available && "cursor-not-allowed opacity-45",
                   )}
-                  style={colorStyle.style}
+                  style={isOther ? {} : colorStyle.style}
                   data-testid={`quote-color-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
                 >
                   {item.name}
