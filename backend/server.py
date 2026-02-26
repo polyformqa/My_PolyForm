@@ -70,6 +70,11 @@ DEFAULT_SETTINGS = {
     "infill_base_solid_ratio": 0.22,
 }
 
+# Maximum print bed dimensions (mm)
+MAX_PRINT_X_MM = 305
+MAX_PRINT_Y_MM = 320
+MAX_PRINT_Z_MM = 325
+
 ALLOWED_FILE_EXTENSIONS = {"stl", "3mf", "obj", "step", "stp"}
 
 
@@ -537,6 +542,15 @@ async def analyze_model(
     except Exception as exc:
         print(f"[analyze-model] Unexpected error analyzing {file.filename}: {exc}")
         raise HTTPException(status_code=400, detail="Unable to analyze this file. It may be corrupted or contain unsupported geometry.")
+
+    # Check print bed size limits
+    dims = sorted([analysis["computedDimensionsX"], analysis["computedDimensionsY"], analysis["computedDimensionsZ"]])
+    limits = sorted([MAX_PRINT_X_MM, MAX_PRINT_Y_MM, MAX_PRINT_Z_MM])
+    if dims[0] > limits[0] or dims[1] > limits[1] or dims[2] > limits[2]:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Model dimensions ({analysis['computedDimensionsX']} × {analysis['computedDimensionsY']} × {analysis['computedDimensionsZ']} mm) exceed our maximum print size of {MAX_PRINT_X_MM} × {MAX_PRINT_Y_MM} × {MAX_PRINT_Z_MM} mm.",
+        )
 
     pricing = await estimate_pricing(
         volume_cm3=analysis["computedVolume"],
