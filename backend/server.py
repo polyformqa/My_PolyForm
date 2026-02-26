@@ -523,7 +523,7 @@ async def submit_order(
     material: str = Form(...),
     infillPercent: int = Form(...),
     color: str = Form(...),
-    customerEmail: EmailStr = Form(...),
+    customerEmail: Optional[str] = Form(default=""),
     customerWhatsapp: str = Form(...),
     notes: Optional[str] = Form(default=""),
     website: Optional[str] = Form(default=""),
@@ -534,6 +534,11 @@ async def submit_order(
     client_ip = get_client_ip(request)
     if not rate_limiter.is_allowed(client_ip):
         raise HTTPException(status_code=429, detail="Too many quote requests. Please try again in a while.")
+
+    # Validate WhatsApp number
+    whatsapp_clean = customerWhatsapp.strip().replace(" ", "")
+    if len(whatsapp_clean) < 8:
+        raise HTTPException(status_code=400, detail="Please enter a valid WhatsApp number")
 
     if quantity < 1:
         raise HTTPException(status_code=400, detail="Quantity must be at least 1")
