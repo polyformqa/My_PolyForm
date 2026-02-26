@@ -155,22 +155,19 @@ export const HomePage = () => {
 
           {/* How It Works Flow */}
           <div className="relative mt-12" data-testid="home-how-it-works-flow">
-            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-4">
               {processSteps.map((step, index) => (
-                <div key={step.label} className="flex items-center">
-                  <div className="flex flex-col items-center">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-slate-200 bg-white shadow-sm sm:h-16 sm:w-16">
-                      <step.icon className="h-6 w-6 text-[#F5A623] sm:h-7 sm:w-7" />
-                    </div>
-                    <p className="mt-2 text-xs font-bold text-slate-800 sm:text-sm">{step.label}</p>
-                    <p className="hidden text-xs text-slate-500 sm:block">{step.description}</p>
-                  </div>
+                <div key={step.label} className="relative flex flex-col items-center text-center">
                   {index < processSteps.length - 1 && (
-                    <div className="mx-1 flex h-14 items-center sm:mx-2 sm:h-16">
-                      <div className="h-0.5 w-4 bg-slate-300 sm:w-8" />
-                      <ArrowRight className="h-4 w-4 text-slate-400" />
+                    <div className="absolute right-0 top-7 hidden translate-x-1/2 sm:block">
+                      <ArrowRight className="h-5 w-5 text-slate-300" />
                     </div>
                   )}
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFF5E0] text-[#F5A623]">
+                    <step.icon className="h-6 w-6" strokeWidth={2.2} />
+                  </div>
+                  <p className="mt-3 text-sm font-bold text-slate-900">{step.label}</p>
+                  <p className="mt-1 max-w-[200px] text-xs text-slate-500">{step.description}</p>
                 </div>
               ))}
             </div>
