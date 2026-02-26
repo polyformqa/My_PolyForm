@@ -577,7 +577,7 @@ async def submit_order(
 
     extension = file.filename.split(".")[-1].lower() if file.filename and "." in file.filename else ""
     if extension not in ALLOWED_FILE_EXTENSIONS:
-        raise HTTPException(status_code=400, detail="Only .STL and .3MF files are allowed")
+        raise HTTPException(status_code=400, detail="Only .STL, .3MF, .OBJ, and .STEP files are allowed")
 
     file_bytes = await file.read()
     max_size_mb = int(os.environ.get("MAX_UPLOAD_MB", "75"))
@@ -585,13 +585,25 @@ async def submit_order(
     if len(file_bytes) > max_bytes:
         raise HTTPException(status_code=400, detail=f"File exceeds {max_size_mb}MB limit")
 
-    mesh_analysis = analyze_mesh(file_bytes, extension)
-    pricing = await estimate_pricing(
-        volume_cm3=mesh_analysis["computedVolume"],
-        material_name=material,
-        infill_percent=infillPercent,
-        quantity=quantity,
-    )
+    # Try to analyze mesh - STEP/STP not supported by trimesh
+    mesh_analysis = None
+    pricing = None
+    if extension not in {"step", "stp"}:
+        try:
+            mesh_analysis = analyze_mesh(file_bytes, extension)
+            pricing = await estimate_pricing(
+                volume_cm3=mesh_analysis["computedVolume"],
+                material_name=material,
+                infill_percent=infillPercent,
+                quantity=quantity,
+            )
+        except Exception:
+            pass
+
+    if not mesh_analysis:
+        mesh_analysis = {"computedVolume": 0, "computedDimensionsX": 0, "computedDimensionsY": 0, "computedDimensionsZ": 0}
+    if not pricing:
+        pricing = {"estimatedWeightG": 0, "estimatedPriceQAR": 0}
 
     # Validate material and color
     database = await get_database()
