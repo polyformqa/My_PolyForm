@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, Info } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api";
-import { COLORS, INFILL_OPTIONS, MATERIALS } from "@/lib/constants";
+import { INFILL_OPTIONS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const quoteSchema = z.object({
@@ -33,43 +33,76 @@ const steps = ["Upload", "Quantity", "Material", "Strength", "Color", "Details",
 const maxUploadBytes = 100 * 1024 * 1024;
 const INFILL_BASE_SOLID_RATIO = 0.22;
 
-const initialInventory = {
-  materials: MATERIALS.map((name) => ({ name, available: true })),
-  colors: COLORS.map((name) => ({ name, available: true })),
+// Material descriptions to help customers choose
+const materialDescriptions = {
+  PLA: {
+    short: "Best for prototypes",
+    description: "Easy to print, smooth finish. Great for visual models and concept testing.",
+    bestFor: "Display models, prototypes, fit checks",
+  },
+  ASA: {
+    short: "UV & weather resistant",
+    description: "Similar to ABS but with better UV resistance. Good for outdoor use.",
+    bestFor: "Outdoor parts, enclosures, automotive",
+  },
+  TPU: {
+    short: "Flexible & rubber-like",
+    description: "Elastic material with excellent impact resistance and grip.",
+    bestFor: "Gaskets, seals, grips, bumpers",
+  },
+  PC: {
+    short: "High strength & heat resistant",
+    description: "Engineering-grade plastic with excellent toughness and temperature resistance.",
+    bestFor: "Functional parts, tooling, fixtures",
+  },
+  "PA12-CF": {
+    short: "Carbon fiber reinforced",
+    description: "Lightweight yet extremely rigid. Premium option for demanding applications.",
+    bestFor: "Brackets, robotics, load-bearing parts",
+  },
 };
 
-const materialConfig = {
+// Order materials from most basic to most specialized
+const materialOrder = ["PLA", "ASA", "TPU", "PC", "PA12-CF"];
+
+// Default material config for local calculations (fallback)
+const defaultMaterialConfig = {
   PLA: { density: 1.24, rate: 80, setup: 15 },
   ASA: { density: 1.07, rate: 100, setup: 15 },
+  TPU: { density: 1.21, rate: 120, setup: 40 },
   PC: { density: 1.2, rate: 120, setup: 40 },
   "PA12-CF": { density: 1.1, rate: 120, setup: 40 },
-  TPU: { density: 1.21, rate: 120, setup: 40 },
 };
 
 const colorClassMap = {
-  White: "bg-white",
-  Black: "bg-black",
+  White: "bg-white border-slate-300",
+  Black: "bg-gray-900",
   Red: "bg-red-500",
   Blue: "bg-blue-500",
   Orange: "bg-orange-500",
-  Pink: "bg-pink-500",
+  Pink: "bg-pink-400",
+  Green: "bg-green-500",
+  Yellow: "bg-yellow-400",
+  Gray: "bg-gray-500",
+  Clear: "bg-gradient-to-br from-white to-slate-200 border-slate-300",
 };
 
 const round2 = (value) => Number(value || 0).toFixed(2);
 
-const estimateFromVolume = ({ volumeCm3, material, infillPercent, quantity }) => {
+const estimateFromVolume = ({ volumeCm3, material, infillPercent, quantity, materialConfig }) => {
   if (!volumeCm3) return null;
 
-  const config = materialConfig[material] || { density: 1.2, rate: 120, setup: 40 };
+  const config = materialConfig[material] || defaultMaterialConfig[material] || { density: 1.2, rate: 120, setup: 40 };
   const safeQuantity = Math.max(1, Number(quantity) || 1);
   const safeInfill = Math.max(0, Math.min(100, Number(infillPercent) || 20)) / 100;
   const effectiveSolidRatio = Math.min(1, INFILL_BASE_SOLID_RATIO + (1 - INFILL_BASE_SOLID_RATIO) * safeInfill);
   const estimatedWeightG = volumeCm3 * config.density * effectiveSolidRatio * safeQuantity;
   const materialCostQAR = (estimatedWeightG / 1000) * config.rate;
-  const handlingFeeQAR = 15;
+  const handlingFeeQAR = config.handlingFee || 15;
   const setupFeeQAR = config.setup;
+  const marginMultiplier = config.marginMultiplier || 1.5;
   const subtotalQAR = handlingFeeQAR + setupFeeQAR + materialCostQAR;
-  const estimatedPriceQAR = subtotalQAR * 1.5;
+  const estimatedPriceQAR = subtotalQAR * marginMultiplier;
 
   return {
     estimatedWeightG: Number(estimatedWeightG.toFixed(3)),
@@ -88,7 +121,8 @@ export const QuotePage = ({ embedded = false }) => {
   const [submitting, setSubmitting] = useState(false);
   const [confirmation, setConfirmation] = useState(null);
   const [analysis, setAnalysis] = useState(null);
-  const [inventory, setInventory] = useState(initialInventory);
+  const [inventory, setInventory] = useState({ materials: [] });
+  const [materialConfig, setMaterialConfig] = useState(defaultMaterialConfig);
 
   const {
     register,
@@ -103,7 +137,7 @@ export const QuotePage = ({ embedded = false }) => {
       quantity: 1,
       material: "PLA",
       infillPercent: 20,
-      color: "White",
+      color: "",
       customerEmail: "",
       customerWhatsapp: "",
       notes: "",
@@ -114,8 +148,44 @@ export const QuotePage = ({ embedded = false }) => {
   const values = watch();
   const progress = (currentStep / steps.length) * 100;
 
-  const availableMaterials = useMemo(() => inventory.materials || [], [inventory.materials]);
-  const availableColors = useMemo(() => inventory.colors || [], [inventory.colors]);
+  // Sort materials according to our preferred order
+  const sortedMaterials = useMemo(() => {
+    const materials = inventory.materials || [];
+    return [...materials].sort((a, b) => {
+      const indexA = materialOrder.indexOf(a.name);
+      const indexB = materialOrder.indexOf(b.name);
+      if (indexA === -1 && indexB === -1) return a.name.localeCompare(b.name);
+      if (indexA === -1) return 1;
+      if (indexB === -1) return -1;
+      return indexA - indexB;
+    });
+  }, [inventory.materials]);
+
+  // Get colors for currently selected material
+  const availableColors = useMemo(() => {
+    const selectedMaterial = inventory.materials?.find((m) => m.name === values.material);
+    if (!selectedMaterial?.colors) {
+      return [{ name: "Other/Not sure", available: true }];
+    }
+    const colors = selectedMaterial.colors.filter((c) => c.available);
+    // Always add "Other/Not sure" option
+    if (!colors.find((c) => c.name === "Other/Not sure")) {
+      colors.push({ name: "Other/Not sure", available: true });
+    }
+    return colors;
+  }, [inventory.materials, values.material]);
+
+  // Reset color when material changes if current color is not available
+  useEffect(() => {
+    const colorNames = availableColors.map((c) => c.name);
+    if (values.color && !colorNames.includes(values.color)) {
+      // Select first available color or empty
+      const firstColor = availableColors[0]?.name || "";
+      setValue("color", firstColor);
+    } else if (!values.color && availableColors.length > 0) {
+      setValue("color", availableColors[0]?.name || "");
+    }
+  }, [availableColors, values.color, setValue]);
 
   const liveEstimate = useMemo(
     () =>
@@ -124,8 +194,9 @@ export const QuotePage = ({ embedded = false }) => {
         material: values.material,
         infillPercent: values.infillPercent,
         quantity: values.quantity,
+        materialConfig,
       }),
-    [analysis?.computedVolume, values.material, values.infillPercent, values.quantity],
+    [analysis?.computedVolume, values.material, values.infillPercent, values.quantity, materialConfig],
   );
 
   useEffect(() => {
@@ -133,6 +204,19 @@ export const QuotePage = ({ embedded = false }) => {
       try {
         const data = await api.getInventory();
         setInventory(data);
+        
+        // Build material config from inventory for accurate local calculations
+        const config = {};
+        for (const mat of data.materials || []) {
+          config[mat.name] = {
+            density: mat.density || 1.2,
+            rate: mat.price_per_kg || 120,
+            setup: mat.setup_fee || 15,
+          };
+        }
+        if (Object.keys(config).length > 0) {
+          setMaterialConfig(config);
+        }
       } catch {}
     };
     loadInventory();
@@ -279,29 +363,52 @@ export const QuotePage = ({ embedded = false }) => {
 
     if (currentStep === 3) {
       return (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" data-testid="quote-material-grid">
-          {availableMaterials.map((item) => {
-            const selected = values.material === item.name;
-            return (
-              <button
-                key={item.name}
-                type="button"
-                disabled={!item.available}
-                onClick={() => {
-                  setValue("material", item.name, { shouldValidate: true });
-                }}
-                className={cn(
-                  "h-12 rounded-xl border text-sm font-bold transition-colors",
-                  selected ? "border-orange-500 bg-orange-500 text-white" : "border-slate-300 bg-white text-slate-800",
-                  !item.available && "cursor-not-allowed bg-slate-100 text-slate-400",
-                )}
-                data-testid={`quote-material-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-              >
-                {item.name}
-                {!item.available ? " (Out of stock)" : ""}
-              </button>
-            );
-          })}
+        <div className="space-y-4">
+          <p className="text-sm text-slate-600">Select the material that best fits your needs:</p>
+          <div className="grid grid-cols-1 gap-3" data-testid="quote-material-grid">
+            {sortedMaterials.map((item) => {
+              const selected = values.material === item.name;
+              const desc = materialDescriptions[item.name];
+              return (
+                <button
+                  key={item.name}
+                  type="button"
+                  disabled={!item.available}
+                  onClick={() => {
+                    setValue("material", item.name, { shouldValidate: true });
+                  }}
+                  className={cn(
+                    "flex flex-col items-start rounded-xl border p-4 text-left transition-all",
+                    selected ? "border-orange-500 bg-orange-50 ring-2 ring-orange-200" : "border-slate-200 bg-white hover:border-slate-300",
+                    !item.available && "cursor-not-allowed bg-slate-100 opacity-60",
+                  )}
+                  data-testid={`quote-material-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                >
+                  <div className="flex w-full items-center justify-between">
+                    <span className={cn("text-base font-bold", selected ? "text-orange-700" : "text-slate-800")}>
+                      {item.name}
+                    </span>
+                    {desc && (
+                      <span className={cn("text-xs font-medium", selected ? "text-orange-600" : "text-slate-500")}>
+                        {desc.short}
+                      </span>
+                    )}
+                  </div>
+                  {desc && (
+                    <p className="mt-1 text-xs text-slate-500">{desc.description}</p>
+                  )}
+                  {desc && (
+                    <p className="mt-1.5 text-xs font-medium text-slate-400">
+                      Best for: {desc.bestFor}
+                    </p>
+                  )}
+                  {!item.available && (
+                    <p className="mt-1 text-xs font-semibold text-red-500">Currently unavailable</p>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
       );
     }
@@ -334,31 +441,47 @@ export const QuotePage = ({ embedded = false }) => {
 
     if (currentStep === 5) {
       return (
-        <div className="flex flex-wrap gap-3" data-testid="quote-color-grid">
-          {availableColors.map((item) => {
-            const selected = values.color === item.name;
-            const colorClass = colorClassMap[item.name] || "bg-slate-200";
-            return (
-              <button
-                key={item.name}
-                type="button"
-                disabled={!item.available}
-                onClick={() => setValue("color", item.name, { shouldValidate: true })}
-                className={cn(
-                  "flex h-11 min-w-[116px] items-center justify-center rounded-full border px-4 text-xs font-semibold transition-all",
-                  selected ? "border-orange-500 ring-2 ring-orange-200" : "border-slate-300",
-                  item.name !== "Other/Not sure" && colorClass,
-                  item.name === "White" && "text-slate-700",
-                  item.name !== "White" && item.name !== "Other/Not sure" && "text-white",
-                  item.name === "Other/Not sure" && "bg-slate-100 text-slate-700",
-                  !item.available && "cursor-not-allowed opacity-45",
-                )}
-                data-testid={`quote-color-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-              >
-                {item.name}
-              </button>
-            );
-          })}
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <Info className="h-4 w-4 text-slate-400" />
+            <p className="text-sm text-slate-500">
+              Colors available for <strong>{values.material}</strong>:
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3" data-testid="quote-color-grid">
+            {availableColors.map((item) => {
+              const selected = values.color === item.name;
+              const colorClass = colorClassMap[item.name] || "bg-slate-200";
+              const isOther = item.name === "Other/Not sure";
+              return (
+                <button
+                  key={item.name}
+                  type="button"
+                  disabled={!item.available}
+                  onClick={() => setValue("color", item.name, { shouldValidate: true })}
+                  className={cn(
+                    "flex h-11 min-w-[100px] items-center justify-center rounded-full border px-4 text-xs font-semibold transition-all",
+                    selected ? "ring-2 ring-orange-400 ring-offset-2" : "",
+                    !isOther && colorClass,
+                    isOther && "bg-slate-100 text-slate-600",
+                    item.name === "White" && "text-slate-700",
+                    item.name === "Black" && "text-white",
+                    item.name === "Clear" && "text-slate-600",
+                    !["White", "Black", "Clear", "Other/Not sure"].includes(item.name) && "text-white",
+                    !item.available && "cursor-not-allowed opacity-45",
+                  )}
+                  data-testid={`quote-color-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                >
+                  {item.name}
+                </button>
+              );
+            })}
+          </div>
+          {availableColors.length === 1 && availableColors[0].name === "Other/Not sure" && (
+            <p className="text-xs text-amber-600">
+              This material has limited color options. Select "Other/Not sure" and specify in notes.
+            </p>
+          )}
         </div>
       );
     }
