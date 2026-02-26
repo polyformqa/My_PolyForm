@@ -499,9 +499,26 @@ export const QuotePage = ({ embedded = false }) => {
     if (currentStep === 6) {
       return (
         <div className="space-y-4">
+          <div>
+            <h3 className="text-base font-bold text-slate-800">Contact Details</h3>
+            <p className="text-sm text-slate-500">We'll reach out to confirm your quotation</p>
+          </div>
+
           <div className="space-y-2">
-            <label className="text-sm font-semibold text-slate-700" htmlFor="email" data-testid="quote-email-label">
-              Email
+            <label className="text-sm font-bold text-slate-700" htmlFor="whatsapp" data-testid="quote-whatsapp-label">
+              WhatsApp Number <span className="text-red-500">*</span>
+            </label>
+            <Input id="whatsapp" type="tel" className="h-12" placeholder="+974 XXXX XXXX" data-testid="quote-whatsapp-input" {...register("customerWhatsapp")} />
+            {errors.customerWhatsapp ? (
+              <p className="text-sm text-red-600" data-testid="quote-whatsapp-error">
+                {errors.customerWhatsapp.message}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-bold text-slate-700" htmlFor="email" data-testid="quote-email-label">
+              Email <span className="text-slate-400 font-normal">(optional)</span>
             </label>
             <Input id="email" type="email" className="h-12" placeholder="you@example.com" data-testid="quote-email-input" {...register("customerEmail")} />
             {errors.customerEmail ? (
@@ -512,20 +529,8 @@ export const QuotePage = ({ embedded = false }) => {
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-semibold text-slate-700" htmlFor="whatsapp" data-testid="quote-whatsapp-label">
-              WhatsApp number
-            </label>
-            <Input id="whatsapp" type="tel" className="h-12" placeholder="+974..." data-testid="quote-whatsapp-input" {...register("customerWhatsapp")} />
-            {errors.customerWhatsapp ? (
-              <p className="text-sm text-red-600" data-testid="quote-whatsapp-error">
-                {errors.customerWhatsapp.message}
-              </p>
-            ) : null}
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-sm font-semibold text-slate-700" htmlFor="notes" data-testid="quote-notes-label">
-              Notes (optional)
+            <label className="text-sm font-bold text-slate-700" htmlFor="notes" data-testid="quote-notes-label">
+              Notes <span className="text-slate-400 font-normal">(optional)</span>
             </label>
             <Textarea
               id="notes"
