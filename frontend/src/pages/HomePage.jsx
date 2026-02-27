@@ -32,7 +32,7 @@ const faqItems = [
   },
   {
     question: "What file formats do you accept?",
-    answer: "We accept .STL and .3MF files through our secure quote form.",
+    answer: "We accept .STL, .3MF, .OBJ, and .STEP files through our secure quote form.",
   },
   {
     question: "Can I request engineering-grade materials?",
