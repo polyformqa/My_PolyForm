@@ -73,7 +73,8 @@ export const ModelViewer3D = ({ file, selectedColor = "Other/Not sure" }) => {
 
     // STEP files never get a preview
     if (extension === "step" || extension === "stp") {
-      setError("3D preview is not available for STEP files. Your file has been accepted for quoting.");
+      setSkipped(true);
+      setError("");
       return undefined;
     }
 
