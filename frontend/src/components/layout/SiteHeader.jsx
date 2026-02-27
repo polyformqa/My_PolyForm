@@ -65,14 +65,14 @@ export const SiteHeader = () => {
         </nav>
 
         <div className="flex items-center gap-3">
-          <a href={isHome ? "#quote" : "/#quote"} data-testid="nav-get-quote-link">
+          <button type="button" onClick={() => scrollToSection("#quote")} data-testid="nav-get-quote-link">
             <Button
               className="h-12 rounded-full bg-slate-900 px-8 text-sm font-bold tracking-[0.16em] uppercase text-white hover:bg-slate-800"
               data-testid="nav-get-quote-button"
             >
               Get Quote
             </Button>
-          </a>
+          </button>
 
           {/* Mobile hamburger */}
           <button
