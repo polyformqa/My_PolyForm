@@ -47,8 +47,8 @@ const faqItems = [
 const materialDetails = [
   {
     name: "PLA",
-    description: "Best for prototypes and concept models. Easy to print, clean surface finish, and budget-friendly.",
-    practicalUse: "Visual prototypes, display parts, fit checks",
+    description: "Our most popular material. Smooth finish, vibrant colors — great for toys, models, creative pieces, and quick prototypes.",
+    practicalUse: "Toys, display models, creative projects, fit checks",
     isEngineering: false,
   },
   {
