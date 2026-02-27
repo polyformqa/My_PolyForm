@@ -20,18 +20,18 @@ export const SiteHeader = () => {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/95 backdrop-blur" data-testid="site-header">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-        <Link to="/" className="flex items-center gap-2" data-testid="site-logo-link">
+        <Link to="/" className="flex items-center gap-1.5" data-testid="site-logo-link">
           <img
             src="/polyform-logo.png"
             alt="POLYFORM"
             className="h-16 w-auto object-contain sm:h-20"
             data-testid="site-logo-image"
           />
-          <span className="text-[10px] font-medium text-slate-400 self-end mb-2 sm:mb-3">by</span>
+          <span className="text-[10px] font-medium text-slate-400 self-end mb-3 sm:mb-4">by</span>
           <img
             src="/whitegrain-logo.jpeg"
             alt="White Grain"
-            className="h-8 w-auto object-contain self-end mb-1 sm:h-10 sm:mb-2"
+            className="h-10 w-auto object-contain self-end mb-1.5 sm:h-12 sm:mb-2"
             data-testid="whitegrain-logo-image"
           />
         </Link>
