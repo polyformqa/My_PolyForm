@@ -23,7 +23,7 @@ const quoteSchema = z.object({
   infillPercent: z.coerce.number().refine((value) => [20, 50, 100].includes(value), "Invalid infill"),
   color: z.string().min(1),
   customerEmail: z.string().email().optional().or(z.literal("")),
-  customerWhatsapp: z.string().min(8, "Please enter a valid WhatsApp number"),
+  customerWhatsapp: z.string().min(7, "Please enter a valid phone number"),
   notes: z.string().optional(),
   website: z.string().optional(),
 });
