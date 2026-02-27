@@ -11,8 +11,7 @@ export const TermsPage = () => {
         </h1>
         <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-8 text-sm leading-relaxed text-slate-700" data-testid="terms-content">
           <p>
-            By submitting a quote request to POLYFORM, you confirm that you have the right to manufacture the uploaded
-            design and you agree to provide accurate project details.
+            By submitting a quote request to POLYFORM, you agree to provide accurate project details.
           </p>
           <p>
             Final pricing, timelines, and production feasibility are confirmed after technical review. POLYFORM may decline
@@ -22,7 +21,7 @@ export const TermsPage = () => {
             Lead times are estimates and may change based on queue load, file complexity, and material availability.
           </p>
           <p>
-            For support, contact <a href="mailto:hello@polyform.qa" className="font-semibold text-orange-600">hello@polyform.qa</a>.
+            For support, contact <a href="mailto:info@polyform.qa" className="font-semibold text-orange-600">info@polyform.qa</a>.
           </p>
         </div>
       </main>
