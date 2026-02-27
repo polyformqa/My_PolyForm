@@ -32,11 +32,11 @@ const maxUploadBytes = 100 * 1024 * 1024;
 const INFILL_BASE_SOLID_RATIO = 0.22;
 
 const fallbackDescriptions = {
-  PLA: { description: "Smooth finish. Great for visual models.", bestFor: "Display models, prototypes" },
-  ASA: { description: "UV resistant. Good for outdoor use.", bestFor: "Outdoor parts, automotive" },
-  TPU: { description: "Flexible with excellent grip.", bestFor: "Gaskets, seals, grips" },
-  PC: { description: "Tough, heat resistant.", bestFor: "Functional parts, tooling" },
-  "PA12-CF": { description: "Extremely rigid carbon fiber.", bestFor: "Brackets, load-bearing parts" },
+  PLA: { description: "Our most popular. Smooth, detailed, great for everyday items.", bestFor: "Display models, prototypes" },
+  ASA: { description: "Built for the outdoors. Won't fade or weaken in the sun.", bestFor: "Outdoor parts, automotive" },
+  TPU: { description: "Rubbery and flexible. Bends without breaking.", bestFor: "Phone cases, grips, gaskets" },
+  PC: { description: "Serious strength. Handles heat and heavy use.", bestFor: "Engine bay parts, tooling" },
+  "PA12-CF": { description: "Carbon fiber reinforced. Lightest and strongest option.", bestFor: "High-performance, structural parts" },
 };
 
 const materialOrder = ["PLA", "ASA", "PC", "TPU", "PA12-CF"];
