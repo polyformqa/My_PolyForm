@@ -885,6 +885,21 @@ async def download_file(order_id: str, filename: str, admin_user: Dict[str, Any]
     )
 
 
+@api_router.delete("/admin/orders/{order_id}")
+async def delete_order(order_id: str, admin_user: Dict[str, Any] = Depends(get_admin_user)):
+    database = await get_database()
+    result = await database.orders.delete_one({"id": order_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Order not found")
+    # Try to remove uploaded file
+    order_dir = UPLOAD_DIR / order_id
+    if order_dir.exists():
+        import shutil
+        shutil.rmtree(order_dir, ignore_errors=True)
+    return {"message": "Order deleted"}
+
+
+
 @api_router.get("/admin/orders-export.csv")
 async def export_orders_csv(
     status: Optional[str] = None,
