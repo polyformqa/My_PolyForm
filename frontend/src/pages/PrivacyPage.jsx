@@ -22,7 +22,7 @@ export const PrivacyPage = () => {
             Contact details are used for quote communication and order updates. We do not sell personal information.
           </p>
           <p>
-            To request data updates/removal, email <a href="mailto:hello@polyform.qa" className="font-semibold text-orange-600">hello@polyform.qa</a>.
+            To request data updates/removal, email <a href="mailto:info@polyform.qa" className="font-semibold text-orange-600">info@polyform.qa</a>.
           </p>
         </div>
       </main>
