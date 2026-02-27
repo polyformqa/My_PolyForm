@@ -235,9 +235,13 @@ export const HomePage = () => {
                 About POLYFORM
               </h2>
               <p className="max-w-4xl text-sm leading-relaxed text-slate-600 sm:text-base" data-testid="home-about-description">
-                We are your premier destination for professional 3D printing in Qatar. Our mission is to translate your
-                ideas into high-quality solid forms using reliable workflows, strict quality control, and engineering-grade
-                materials for prototypes, manufacturing support, and custom production runs.
+                Polyform is a Qatar-based 3D printing company turning digital designs into real-world objects — from durable engine-bay components to custom keychains, models, toys, and creative pieces.
+              </p>
+              <p className="max-w-4xl text-sm leading-relaxed text-slate-600 sm:text-base">
+                We print in both everyday and high-performance engineering materials, allowing us to support quick prototypes, functional parts, replacement components, and small production runs. Every file is reviewed before printing to ensure the right material, strength, and finish are used.
+              </p>
+              <p className="max-w-4xl text-sm leading-relaxed text-slate-600 sm:text-base">
+                Whether you're an engineer testing an idea, a business needing reliable parts, or someone who just wants to bring a creative concept to life, Polyform helps move your design from screen to reality.
               </p>
             </CardContent>
           </Card>
