@@ -9,11 +9,20 @@ export const SiteHeader = () => {
   const isHome = pathname === "/";
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const scrollToSection = (hash) => {
+    if (isHome) {
+      document.querySelector(hash)?.scrollIntoView({ behavior: "smooth" });
+    } else {
+      navigate("/");
+      setTimeout(() => document.querySelector(hash)?.scrollIntoView({ behavior: "smooth" }), 300);
+    }
+  };
+
   const navItems = [
-    { label: "Home", href: null, action: () => { if (!isHome) { navigate("/"); } else { window.scrollTo({ top: 0, behavior: "smooth" }); } }, testId: "nav-home-link" },
-    { label: "Materials", href: isHome ? "#materials" : "/#materials", testId: "nav-materials-link" },
-    { label: "FAQ", href: isHome ? "#faq" : "/#faq", testId: "nav-faq-link" },
-    { label: "Contact", href: isHome ? "#contact" : "/#contact", testId: "nav-contact-link" },
+    { label: "Home", action: () => { if (!isHome) { navigate("/"); } else { window.scrollTo({ top: 0, behavior: "smooth" }); } }, testId: "nav-home-link" },
+    { label: "Materials", action: () => scrollToSection("#materials"), testId: "nav-materials-link" },
+    { label: "FAQ", action: () => scrollToSection("#faq"), testId: "nav-faq-link" },
+    { label: "Contact", action: () => scrollToSection("#contact"), testId: "nav-contact-link" },
     { label: "Gallery", href: "/gallery", isRoute: true, testId: "nav-gallery-link" },
   ];
 
