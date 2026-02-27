@@ -170,4 +170,9 @@ export const api = {
     const { data } = await adminApi.delete(`/admin/gallery/${itemId}`);
     return data;
   },
+
+  deleteOrder: async (orderId) => {
+    const { data } = await adminApi.delete(`/admin/orders/${orderId}`);
+    return data;
+  },
 };
