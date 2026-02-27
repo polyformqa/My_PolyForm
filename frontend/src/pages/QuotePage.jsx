@@ -489,8 +489,10 @@ export const QuotePage = ({ embedded = false }) => {
                 <p className="text-xs text-slate-400">{file?.name}</p>
                 <p className="text-sm font-semibold text-white">{values.material} · {values.color} · Qty {values.quantity}</p>
               </div>
-              {liveEstimate?.estimatedPriceQAR && (
+              {liveEstimate?.estimatedPriceQAR > 0 ? (
                 <p className="text-2xl font-extrabold text-[#F5A623]" data-testid="quote-step2-price">{liveEstimate.estimatedPriceQAR} QAR</p>
+              ) : (
+                <p className="text-sm font-semibold text-blue-400" data-testid="quote-step2-price">Price after review</p>
               )}
             </div>
             <button type="button" className="mt-2 text-xs font-semibold text-slate-400 hover:text-white" onClick={() => setStep(1)} data-testid="quote-back-to-step1">
