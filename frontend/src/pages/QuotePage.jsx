@@ -324,7 +324,7 @@ export const QuotePage = ({ embedded = false }) => {
           </Card>
 
           {/* Big Price Display */}
-          {analysis?.computedVolume && liveEstimate && (
+          {analysis?.computedVolume > 0 && liveEstimate ? (
             <div className="rounded-2xl bg-slate-900 p-6 text-center" data-testid="quote-price-display">
               <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">Estimated Price</p>
               <p className="mt-1 text-4xl font-extrabold text-[#F5A623]" data-testid="quote-price-value">
@@ -335,7 +335,12 @@ export const QuotePage = ({ embedded = false }) => {
                 &nbsp;·&nbsp;{round2(analysis.computedVolume)} cm³
               </p>
             </div>
-          )}
+          ) : analysis && analysis.analysisSupported === false ? (
+            <div className="rounded-2xl border border-blue-200 bg-blue-50 p-5 text-center" data-testid="quote-step-pending-review">
+              <p className="text-sm font-semibold text-blue-800">File accepted — pricing pending review</p>
+              <p className="mt-1 text-xs text-blue-600">STEP files require manual review. We'll provide a quote after you submit.</p>
+            </div>
+          ) : null}
 
           {/* Material */}
           <Card className="rounded-2xl border-slate-200 shadow-sm" data-testid="quote-material-card">
