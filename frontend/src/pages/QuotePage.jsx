@@ -246,7 +246,7 @@ export const QuotePage = ({ embedded = false }) => {
               <div className="text-center">
                 <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">Estimated Price</p>
                 <p className="mt-1 text-4xl font-extrabold text-[#F5A623]" data-testid="quote-confirmation-estimated-price">
-                  {confirmation?.estimatedPriceQAR ? `${confirmation.estimatedPriceQAR.toFixed(2)} QAR` : "Pending review"}
+                  {confirmation?.estimatedPriceQAR > 0 ? `${confirmation.estimatedPriceQAR.toFixed(2)} QAR` : "We'll review and send you a quote"}
                 </p>
               </div>
 
