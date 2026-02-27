@@ -37,9 +37,10 @@ const fallbackDescriptions = {
   TPU: { description: "Rubbery and flexible. Bends without breaking.", bestFor: "Phone cases, grips, gaskets" },
   PC: { description: "Serious strength. Handles heat and heavy use.", bestFor: "Engine bay parts, tooling" },
   "PA12-CF": { description: "Carbon fiber reinforced. Lightest and strongest option.", bestFor: "High-performance, structural parts" },
+  "PPS-CF": { description: "Extreme heat and chemical resistance. Our toughest material.", bestFor: "Under-the-hood, industrial applications" },
 };
 
-const materialOrder = ["PLA", "ASA", "PC", "TPU", "PA12-CF"];
+const materialOrder = ["PLA", "ASA", "PC", "TPU", "PA12-CF", "PPS-CF"];
 
 const defaultMaterialConfig = {
   PLA: { density: 1.24, rate: 80, setup: 15 },
