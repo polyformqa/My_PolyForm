@@ -367,7 +367,10 @@ export const QuotePage = ({ embedded = false }) => {
                       )}
                       data-testid={`quote-material-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
                     >
-                      <span className={cn("text-sm font-bold", selected ? "text-[#E09000]" : "text-slate-800")}>{item.name}</span>
+                      <div className="flex items-center gap-1.5">
+                        <span className={cn("text-sm font-bold", selected ? "text-[#E09000]" : "text-slate-800")}>{item.name}</span>
+                        {item.name === "PLA" && <span className="rounded-full bg-[#F5A623] px-1.5 py-0.5 text-[9px] font-bold leading-none text-white">Popular</span>}
+                      </div>
                       {desc && <p className="mt-0.5 text-[11px] leading-tight text-slate-500">{desc}</p>}
                     </button>
                   );
