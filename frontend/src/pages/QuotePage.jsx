@@ -530,18 +530,11 @@ export const QuotePage = ({ embedded = false }) => {
                 <Input id="email" type="email" className="h-12" placeholder="you@example.com" data-testid="quote-email-input" {...register("customerEmail")} />
                 {errors.customerEmail && <p className="text-sm text-red-600">{errors.customerEmail.message}</p>}
               </div>
-
-              <div className="space-y-1.5">
-                <label className="text-sm font-bold text-slate-700" htmlFor="notes">
-                  Notes <span className="text-slate-400 font-normal">(optional)</span>
-                </label>
-                <Textarea id="notes" placeholder="Deadline, finishing, any special requirements..." data-testid="quote-notes-input" {...register("notes")} />
-              </div>
             </CardContent>
           </Card>
 
-          {/* Submit — sticky on mobile */}
-          <div className="sticky bottom-4 z-30 sm:static" data-testid="quote-step2-actions">
+          {/* Actions — sticky on mobile */}
+          <div className="sticky bottom-4 z-30 space-y-2 sm:static" data-testid="quote-step2-actions">
             <Button
               type="button"
               className="h-14 w-full rounded-2xl bg-[#F5A623] text-base font-bold text-white shadow-lg hover:bg-[#E09000] sm:h-12 sm:rounded-full"
@@ -551,6 +544,14 @@ export const QuotePage = ({ embedded = false }) => {
             >
               {submitting ? "Submitting..." : "Request Quote"}
             </Button>
+            <button
+              type="button"
+              className="w-full py-2 text-sm font-semibold text-slate-500 hover:text-slate-700"
+              onClick={() => setStep(1)}
+              data-testid="quote-step2-back-button"
+            >
+              Back to configuration
+            </button>
           </div>
         </div>
       )}
