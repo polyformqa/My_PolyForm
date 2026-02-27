@@ -32,7 +32,7 @@ const maxUploadBytes = 100 * 1024 * 1024;
 const INFILL_BASE_SOLID_RATIO = 0.22;
 
 const fallbackDescriptions = {
-  PLA: { description: "Our most popular. Smooth, detailed, great for everyday items.", bestFor: "Display models, prototypes" },
+  PLA: { description: "Our most popular. Smooth, detailed — perfect for toys, models, and everyday items.", bestFor: "Toys, display models, creative pieces" },
   ASA: { description: "Built for the outdoors. Won't fade or weaken in the sun.", bestFor: "Outdoor parts, automotive" },
   TPU: { description: "Rubbery and flexible. Bends without breaking.", bestFor: "Phone cases, grips, gaskets" },
   PC: { description: "Serious strength. Handles heat and heavy use.", bestFor: "Engine bay parts, tooling" },
