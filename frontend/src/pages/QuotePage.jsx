@@ -276,7 +276,7 @@ export const QuotePage = ({ embedded = false }) => {
   }
 
   // ── Main Quote Form ──
-  const isLightColor = (name) => ["White", "Clear", "Beige", "Silver", "Yellow", "Gold"].some((c) => name.toLowerCase() === c.toLowerCase());
+  const isLightColor = (name) => ["White", "Clear", "Beige", "Silver", "Yellow", "Gold", "Pink"].some((c) => name.toLowerCase() === c.toLowerCase());
 
   const mainContent = (
     <section id="quote" className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-12" data-testid="quote-page">
