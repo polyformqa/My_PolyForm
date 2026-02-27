@@ -64,9 +64,11 @@ export const ModelViewer3D = ({ file, selectedColor = "Other/Not sure" }) => {
   const mountRef = useRef(null);
   const [error, setError] = useState("");
   const [skipped, setSkipped] = useState(false);
+  const [skipReason, setSkipReason] = useState("");
 
   useEffect(() => {
     setSkipped(false);
+    setSkipReason("");
     if (!file || !mountRef.current) return undefined;
 
     const extension = getExt(file.name);
@@ -74,6 +76,7 @@ export const ModelViewer3D = ({ file, selectedColor = "Other/Not sure" }) => {
     // STEP files never get a preview
     if (extension === "step" || extension === "stp") {
       setSkipped(true);
+      setSkipReason("STEP files can't be previewed in the browser. Your file has been accepted for quoting.");
       setError("");
       return undefined;
     }
@@ -82,6 +85,7 @@ export const ModelViewer3D = ({ file, selectedColor = "Other/Not sure" }) => {
     const limit = isMobile() ? PREVIEW_LIMIT_MOBILE : PREVIEW_LIMIT_DESKTOP;
     if (file.size > limit) {
       setSkipped(true);
+      setSkipReason("Your file is too large to render a 3D preview, but don't worry — the analysis and quoting will work just fine.");
       setError("");
       return undefined;
     }
