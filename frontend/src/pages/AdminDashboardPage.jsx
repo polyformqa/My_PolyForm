@@ -219,7 +219,16 @@ export const AdminDashboardPage = () => {
                 </p>
               </div>
 
-              <AdminOrdersTable orders={orders} loading={loading} onOpenOrder={(id) => navigate(`/admin/orders/${id}`)} />
+              <AdminOrdersTable
+                orders={orders}
+                loading={loading}
+                onOpenOrder={(id) => navigate(`/admin/orders/${id}`)}
+                onDeleteOrder={async (id) => {
+                  await api.deleteOrder(id);
+                  setOrders((prev) => prev.filter((o) => o.id !== id));
+                  setTotal((prev) => prev - 1);
+                }}
+              />
 
               <div className="flex items-center justify-end gap-2" data-testid="admin-pagination-controls">
                 <Button
