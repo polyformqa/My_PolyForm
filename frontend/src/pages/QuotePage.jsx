@@ -53,7 +53,7 @@ const defaultMaterialConfig = {
 const round2 = (v) => Math.round(v * 100) / 100;
 
 const getColorStyle = (name) => {
-  const map = { Black: "#111", White: "#f8f8f8", Red: "#dc2626", Blue: "#2563eb", Green: "#16a34a", Yellow: "#eab308", Orange: "#f97316", Gray: "#6b7280", Silver: "#C0C0C0", Gold: "#DAA520", Navy: "#1e3a5f", Purple: "#9333ea", Beige: "#d4b895", Clear: "rgba(200,220,240,0.4)" };
+  const map = { Black: "#111", White: "#f8f8f8", Red: "#dc2626", Blue: "#2563eb", Green: "#16a34a", Yellow: "#eab308", Orange: "#f97316", Gray: "#6b7280", Silver: "#C0C0C0", Gold: "#DAA520", Navy: "#1e3a5f", Purple: "#9333ea", Beige: "#d4b895", Clear: "rgba(200,220,240,0.4)", Pink: "#ec4899" };
   const hex = map[name];
   return hex ? { style: { backgroundColor: hex }, className: "" } : { style: {}, className: "bg-slate-200" };
 };
