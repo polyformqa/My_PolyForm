@@ -215,7 +215,7 @@ export const QuotePage = ({ embedded = false }) => {
       formData.append("infillPercent", String(payload.infillPercent));
       formData.append("color", payload.color);
       formData.append("customerEmail", payload.customerEmail);
-      formData.append("customerWhatsapp", payload.customerWhatsapp);
+      formData.append("customerWhatsapp", "+974" + payload.customerWhatsapp.replace(/\s/g, ""));
       formData.append("notes", payload.notes || "");
       formData.append("website", payload.website || "");
       const response = await api.submitQuote(formData);
