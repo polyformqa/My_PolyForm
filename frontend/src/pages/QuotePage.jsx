@@ -472,7 +472,7 @@ export const QuotePage = ({ embedded = false }) => {
             </Button>
           </div>
 
-          {analysis?.computedVolume && (
+          {analysis?.computedVolume > 0 && (
             <p className="text-center text-xs text-amber-700" data-testid="quote-estimate-disclaimer">
               This is an automated estimate. Final price may vary after our review.
             </p>
