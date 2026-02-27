@@ -458,6 +458,16 @@ export const QuotePage = ({ embedded = false }) => {
             </Card>
           )}
 
+          {/* Notes */}
+          <Card className="rounded-2xl border-slate-200 shadow-sm" data-testid="quote-notes-card">
+            <CardContent className="p-5 space-y-1.5">
+              <label className="text-base font-bold text-slate-800" htmlFor="notes">
+                Notes <span className="text-slate-400 text-sm font-normal">(optional)</span>
+              </label>
+              <Textarea id="notes" placeholder="Deadline, finishing, any special requirements..." data-testid="quote-notes-input" {...register("notes")} />
+            </CardContent>
+          </Card>
+
           {/* Continue Button — sticky on mobile */}
           <div className="sticky bottom-4 z-30 sm:static" data-testid="quote-step1-actions">
             <Button
