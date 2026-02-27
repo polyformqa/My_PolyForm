@@ -29,7 +29,7 @@ export const SiteHeader = () => {
           />
           <span className="text-[10px] font-medium text-slate-400 self-end mb-3 sm:mb-4">by</span>
           <img
-            src="/whitegrain-logo.jpeg"
+            src="/whitegrain-logo.png"
             alt="White Grain"
             className="h-10 w-auto object-contain self-end mb-1.5 sm:h-12 sm:mb-2"
             data-testid="whitegrain-logo-image"
