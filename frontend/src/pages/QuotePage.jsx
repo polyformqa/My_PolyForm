@@ -519,7 +519,10 @@ export const QuotePage = ({ embedded = false }) => {
                 <label className="text-sm font-bold text-slate-700" htmlFor="whatsapp">
                   WhatsApp Number <span className="text-red-500">*</span>
                 </label>
-                <Input id="whatsapp" type="tel" className="h-12" placeholder="+974 XXXX XXXX" data-testid="quote-whatsapp-input" {...register("customerWhatsapp")} />
+                <div className="flex h-12 items-center overflow-hidden rounded-md border border-input">
+                  <span className="flex h-full items-center bg-slate-100 px-3 text-sm font-semibold text-slate-600 select-none">+974</span>
+                  <Input id="whatsapp" type="tel" className="h-full border-0 rounded-none focus-visible:ring-0" placeholder="XXXX XXXX" data-testid="quote-whatsapp-input" {...register("customerWhatsapp")} />
+                </div>
                 {errors.customerWhatsapp && <p className="text-sm text-red-600" data-testid="quote-whatsapp-error">{errors.customerWhatsapp.message}</p>}
               </div>
 
